@@ -1,10 +1,10 @@
 {
- "version": "0.18.0",
+ "version": "0.19.0",
  "released": "2026-11-29",
- "notes": "Audit: TDS checks (brokers, rent, contractors, transport, professionals, big purchases).",
+ "notes": "Audit: MSME 45 days, TDS/PF late, GST checks, and load GSTR-2B, GSTR-1, GSTR-3B to check against Tally.",
  "windows_amd64": {
-  "url": "https://raw.githubusercontent.com/carjhawar/dheer-works-updates/main/DheerWorks-0.18.0.exe",
-  "sha256": "7bfd8b0993c2d39db521990c09a51ee63326cf1c09c5d870978febc162b6b044",
-  "size": 8891904
+  "url": "https://raw.githubusercontent.com/carjhawar/dheer-works-updates/main/DheerWorks-0.19.0.exe",
+  "sha256": "168b72214b5aa07b72cccf1f80e49e79733ea9c3313371ed052afdcf9a33e8c8",
+  "size": 9055744
  }
 }

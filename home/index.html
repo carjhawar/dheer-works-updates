@@ -230,7 +230,7 @@
 </div></div>
 <div class="toast hidden" id="toast"></div>
 
-<script>window.DW_CLOUD = {"url": "https://zqfbirlmksbpalkvxqka.supabase.co", "key": "sb_publishable_Zt2pp-RgZf60h0RSe9ZOsA_xAezRkWf", "version": "0.18.0"};</script>
+<script>window.DW_CLOUD = {"url": "https://zqfbirlmksbpalkvxqka.supabase.co", "key": "sb_publishable_Zt2pp-RgZf60h0RSe9ZOsA_xAezRkWf", "version": "0.19.0"};</script>
 <script src="wasm_exec.js"></script>
 <script>
 const ICON = {
@@ -428,7 +428,7 @@ function periodChips(p, withToday) {
 }
 
 function exploreView(t) {
-  const f = {fig: figV, vch: vchV, led: ledV, grp: grpV, item: itemV, items: itemsV, db: dbV, reg: regV, find: findV, auditArea: auditAreaV, auditFind: auditFindV}[t.v];
+  const f = {fig: figV, vch: vchV, led: ledV, grp: grpV, item: itemV, items: itemsV, db: dbV, reg: regV, find: findV, auditArea: auditAreaV, auditFind: auditFindV, msme: msmeV}[t.v];
   return f ? f(t.p) : xhead('Not found');
 }
 
@@ -1456,6 +1456,9 @@ function auditAreaV(p) {
     ${mm}
     <section>${ar.findings.map(f => findingCard(f, p)).join('') || (mm ? '' : `<div class="note good">${svg('ok', 22)}<p><b>Nothing wrong found in ${esc(ar.name.toLowerCase())}</b> for ${esc(a.span)}.</p></div>`)}</section>
     ${ar.clear.length ? `<section><h2>Checked and fine</h2><div class="card"><ul class="clearlist">${ar.clear.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></section>` : ''}
+    ${ar.id === 'tax' ? gstCard(a) : ''}
+    ${ar.id === 'tax' && (a.dates || []).length ? `<section><h2>Coming up</h2><div class="card"><ul class="clearlist soon">${a.dates.map(x => `<li><span><b>${dmy(x.date)}</b> · ${esc(x.what)}</span></li>`).join('')}</ul></div></section>` : ''}
+    ${ar.id === 'purchases' && !CLOUD && !SNAP ? `<section class="noprint"><div class="card"><b>Which suppliers are micro or small (MSME)?</b><p class="small">Bills of micro and small suppliers must be paid within 45 days. ${a.msme_set ? 'Some are marked.' : 'None is marked yet, in Tally or here.'}</p><button class="btn sec" style="align-self:flex-start" onclick='openV("msme", ${ja({from: p.from, to: p.to})})'>Mark MSME suppliers ›</button></div></section>` : ''}
     ${(ar.soon || []).length ? `<section><h2>Coming soon</h2><div class="card"><ul class="clearlist soon">${ar.soon.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></section>` : ''}
   </div>`;
 }
@@ -1490,6 +1493,51 @@ function auditFindV(p) {
       ${f.sum ? `<p class="small" style="color:var(--good);font-weight:700">✓ These add up to the figure above.</p>` : ''}
       <div class="btnrow noprint"><button class="btn sec" onclick='copyText(${ja(copy)})'>Copy list for accountant</button></div></section>
   </div>`;
+}
+// GST portal files: GSTR-2B, GSTR-1 and GSTR-3B loaded and checked against Tally (gstfiles.go)
+const GSTN = {'2b': 'GSTR-2B', '1': 'GSTR-1', '3b': 'GSTR-3B'};
+function gstCard(a) {
+  const fl = a.gst_files || [];
+  const rows = fl.map(f => `<li><span><b>${GSTN[f.kind] || f.kind}</b> for ${esc(monthYear(f.period))}${f.count ? ` · ${NF0.format(f.count)} bills` : ''}${CLOUD ? '' : ` <button class="linkbtn" onclick='gstRemove(${ja(f.kind)}, ${ja(f.period)})'>Take off</button>`}</span></li>`).join('');
+  if (CLOUD && !fl.length) return '';
+  return `<section><h2>GST portal files</h2><div class="card">
+    <p class="small">Download from the GST portal (Returns): <b>GSTR-2B</b> (the JSON, or the zip it comes in), your filed <b>GSTR-1</b> and <b>GSTR-3B</b> (JSON). The app checks them against Tally: credit taken on bills your supplier never reported, bills reported but not booked, sales left out, and tax declared short. The files stay on this computer.</p>
+    ${fl.length ? `<ul class="clearlist">${rows}</ul>` : '<p class="small muted">No file loaded yet.</p>'}
+    ${CLOUD ? '' : `<label class="btn sec" style="align-self:flex-start;cursor:pointer">Load files from the GST portal<input type="file" accept=".json,.zip,application/json,application/zip" multiple style="display:none" onchange="gstLoad(this)"></label>`}
+  </div></section>`;
+}
+const monthYear = p => { const [y, m] = String(p).split('-'); return y && m ? new Date(+y, +m - 1, 1).toLocaleDateString('en-IN', {month: 'long', year: 'numeric'}) : p; };
+async function gstLoad(input) {
+  const files = [...input.files];
+  for (const f of files) {
+    let r;
+    try { r = await (await fetch('/api/gst?company=' + encodeURIComponent(S.company), {method: 'POST', body: await f.arrayBuffer()})).json(); }
+    catch (e) { r = {ok: false, error: 'Could not reach the app.'}; }
+    toast(r.ok ? 'Loaded ' + r.loaded : f.name + ': ' + r.error);
+  }
+  input.value = '';
+  auditReset(); render();
+}
+async function gstRemove(kind, period) {
+  try { await fetch('/api/gst?' + new URLSearchParams({company: S.company, kind, period}), {method: 'DELETE'}); } catch (e) {}
+  toast(GSTN[kind] + ' for ' + monthYear(period) + ' taken off');
+  auditReset(); render();
+}
+// marking which suppliers are micro or small: their bills must be paid in 45 days
+async function setMSME(name, v) {
+  const k = S.company + '|' + name.trim().toLowerCase();
+  S.prefs = await post('/api/prefs', {msme: {[k]: v}});
+  auditReset(); render();
+}
+function msmeV(p) {
+  const c = bk({what: 'audit', from: p.from, to: p.to}), a = c.data;
+  if (!a) return xhead('MSME suppliers') + `<div class="wrap">${waitHtml(c)}</div>`;
+  const opts = [['micro', 'Micro'], ['small', 'Small'], ['medium', 'Medium'], ['no', 'Not MSME']];
+  const row = s => `<div><span class="name"><b>${esc(s.name)}</b><span class="small muted">${s.bought >= 1 ? short(s.bought) + ' bought this year' : 'No purchase this year'}</span>
+      <span class="chips" style="margin-top:6px">${opts.map(([v, l]) => `<button class="chip" aria-pressed="${s.msme === v}" onclick='setMSME(${ja(s.name)}, ${ja(s.msme === v ? '' : v)})'>${l}</button>`).join('')}</span></span></div>`;
+  return xhead('MSME suppliers', 'Mark the micro and small ones') + `<div class="wrap">
+    <section><div class="note">${svg('alert', 22)}<p>Ask each supplier for their UDYAM certificate: it says Micro, Small or Medium. Marks made in Tally (MSME details on the ledger) show here too; a mark here wins. Medium suppliers are not covered by the 45-day rule.</p></div></section>
+    <section><h2>${(a.suppliers || []).length} suppliers, biggest first</h2><div class="list">${paged('msme', a.suppliers || [], row)}</div></section></div>`;
 }
 // a short line on Home: how many things the audit found in the last 30 days
 function auditHomeCard() {
