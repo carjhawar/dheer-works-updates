@@ -1,10 +1,10 @@
 {
- "version": "0.16.0",
- "released": "2026-11-27",
- "notes": "See your figures at home on your Mac: More > See it from home. Read only, private to you.",
+ "version": "0.17.0",
+ "released": "2026-11-29",
+ "notes": "New Audit tab: what is going wrong in your business, area by area, for any period.",
  "windows_amd64": {
-  "url": "https://raw.githubusercontent.com/carjhawar/dheer-works-updates/main/DheerWorks-0.16.0.exe",
-  "sha256": "d5b64e031516666fa9d1c00e1f0fb04517d41b30d45d7db80a98a613ac724614",
-  "size": 8706560
+  "url": "https://raw.githubusercontent.com/carjhawar/dheer-works-updates/main/DheerWorks-0.17.0.exe",
+  "sha256": "01fd7c58ebae5162bd3e427e01455d5594c99f2b15fec590ad32099eb319d011",
+  "size": 8862720
  }
 }

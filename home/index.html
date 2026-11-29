@@ -197,6 +197,22 @@
   .bookbtn:hover { border-color: var(--green); }
   .bookbtn b { font-size: 1.05rem; }
   .bar[role=button] { cursor: pointer; }
+  .areagrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (min-width: 760px) { .areagrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .areabtn { display: flex; flex-direction: column; gap: 4px; text-align: left; background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--good); border-radius: 16px; padding: 14px; color: var(--ink); font: inherit; cursor: pointer; min-height: 132px; min-width: 0; }
+  .areabtn:hover { border-color: var(--green); }
+  .areabtn.r-high { border-left-color: var(--red); } .areabtn.r-medium { border-left-color: #DC6803; } .areabtn.r-low { border-left-color: var(--blue); }
+  .areabtn .an { font-weight: 700; font-size: 1rem; }
+  .areabtn .ac { font-size: 1.9rem; font-weight: 800; line-height: 1.1; }
+  .areabtn .ac small { font-size: .85rem; font-weight: 600; color: var(--quiet); white-space: nowrap; display: inline-block; }
+  .areabtn .sev { font-size: .8rem; font-weight: 700; }
+  .areabtn .at { font-size: .8rem; color: var(--ink2); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .areabtn .go { font-size: .78rem; font-weight: 700; color: var(--green); margin-top: auto; }
+  .r-txt-high { color: var(--red); } .r-txt-medium { color: var(--orange); } .r-txt-low { color: var(--blue); } .r-txt-ok { color: var(--good); }
+  .clearlist { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .clearlist li { display: flex; gap: 8px; align-items: flex-start; font-size: .9rem; }
+  .clearlist li::before { content: "✓"; color: var(--good); font-weight: 800; }
+  .clearlist.soon li::before { content: "…"; color: var(--quiet); }
   .bar[role=button]:hover i { opacity: .8; }
   .sumline { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; text-decoration: underline; text-decoration-color: var(--field); text-underline-offset: 3px; }
 </style>
@@ -214,7 +230,7 @@
 </div></div>
 <div class="toast hidden" id="toast"></div>
 
-<script>window.DW_CLOUD = {"url": "https://zqfbirlmksbpalkvxqka.supabase.co", "key": "sb_publishable_Zt2pp-RgZf60h0RSe9ZOsA_xAezRkWf", "version": "0.16.0"};</script>
+<script>window.DW_CLOUD = {"url": "https://zqfbirlmksbpalkvxqka.supabase.co", "key": "sb_publishable_Zt2pp-RgZf60h0RSe9ZOsA_xAezRkWf", "version": "0.17.0"};</script>
 <script src="wasm_exec.js"></script>
 <script>
 const ICON = {
@@ -222,6 +238,7 @@ const ICON = {
   customers: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.2c2.1.7 3.5 2.8 3.5 5.8"/>',
   stock: '<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>',
   checks: '<path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+  audit: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9z"/><path d="m9 13 2 2 4-4.5"/>',
   payments: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',
   proforma: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7M9 8h3"/>',
   books: '<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>',
@@ -411,7 +428,7 @@ function periodChips(p, withToday) {
 }
 
 function exploreView(t) {
-  const f = {fig: figV, vch: vchV, led: ledV, grp: grpV, item: itemV, items: itemsV, db: dbV, reg: regV, find: findV}[t.v];
+  const f = {fig: figV, vch: vchV, led: ledV, grp: grpV, item: itemV, items: itemsV, db: dbV, reg: regV, find: findV, auditArea: auditAreaV, auditFind: auditFindV}[t.v];
   return f ? f(t.p) : xhead('Not found');
 }
 
@@ -786,9 +803,9 @@ function cloudMoreView() {
 
 // ---------- rendering ----------
 function render() {
-const tabs = [['home', 'Home'], on('payments') && ['payments', 'Payments'],on('proforma') && !CLOUD && ['proforma', 'Pro forma'], on('customers') && ['customers', 'Customers'], on('stock') && ['stock', 'Stock'], on('checks') && ['checks', 'Checks'], ['books', 'Books'], ['more', 'More']].filter(Boolean);
-  if (!tabs.some(t => t[0] === S.tab) && S.tab !== 'bank') S.tab = 'home';
-  const navTab = S.tab === 'bank' ? 'more' : S.tab;
+const tabs = [['home', 'Home'], on('checks') && ['audit', 'Audit'], on('payments') && ['payments', 'Payments'],on('proforma') && !CLOUD && ['proforma', 'Pro forma'], on('customers') && ['customers', 'Customers'], on('stock') && ['stock', 'Stock'], ['books', 'Books'], ['more', 'More']].filter(Boolean);
+  if (!tabs.some(t => t[0] === S.tab) && S.tab !== 'bank' && !(S.tab === 'checks' && on('checks'))) S.tab = 'home';
+  const navTab = S.tab === 'bank' ? 'more' : S.tab === 'checks' ? 'audit' : S.tab;
   const nav = $('tabs');
   nav.style.setProperty('--tabs', tabs.length); nav.classList.toggle('many', tabs.length > 6);
   nav.classList.toggle('hidden', !S.dash);
@@ -799,7 +816,7 @@ const tabs = [['home', 'Home'], on('payments') && ['payments', 'Payments'],on('p
   else if (!S.status.ok) html = setupView();
   else if (!S.dash) html = header('Dheer Works') + `<div class="wrap"><section><div class="note bad">${svg('alert', 22)}<p>${esc(S.error || 'No data yet.')}</p></div><div class="btnrow"><button class="btn" onclick="load(true)">Try again</button></div></section></div>`;
   else {
-    try { html = S.stack.length ? exploreView(topV()) : ({home: homeView, customers: customersView, stock: stockView,checks: checksView, books: booksView, more: CLOUD ? cloudMoreView : moreView, bank: bankView, proforma: proformaView, payments: paymentsView})[S.tab](); }
+    try { html = S.stack.length ? exploreView(topV()) : ({home: homeView, audit: auditView, customers: customersView, stock: stockView,checks: checksView, books: booksView, more: CLOUD ? cloudMoreView : moreView, bank: bankView, proforma: proformaView, payments: paymentsView})[S.tab](); }
     catch (e) { // never leave someone stuck on the wrong screen without a word
       console.error(e);
       html = header('Something went wrong') + `<div class="wrap"><section><div class="note bad">${svg('alert', 22)}<p><b>This screen could not be shown.</b> Please send Dheer Works a screenshot of this message.<br><span class="small">${esc(S.tab)} · version ${esc((S.dash && S.dash.version) || '')} · ${esc(String(e && e.message || e))} · ${esc(String(e && e.stack || '').split('\n').slice(1, 3).join(' '))}</span></p></div><div class="btnrow"><button class="btn sec" onclick="go('home')">Back to Home</button></div></section></div>`;
@@ -902,6 +919,7 @@ async function removeIt(kind, id, name) {
   render();
   undoToast(`Removed: ${name}. It will not be shown again.`, () => bringBack(kind, id));
   if (!SNAP) S.prefs = await post('/api/prefs', {removed: {[k]: val}});
+  auditReset(); render();
 }
 async function bringBack(kind, id) {
   const k = remKey(kind, id);
@@ -909,6 +927,7 @@ async function bringBack(kind, id) {
   delete S.prefs.removed[k];
   render();
   if (!SNAP) S.prefs = await post('/api/prefs', {removed: {[k]: {kind: '', name: '', date: ''}}});
+  auditReset(); render();
 }
 function undoToast(text, fn) {
   const el = $('toast');
@@ -1005,7 +1024,7 @@ function homeView() {
   const hiddenN = visible.length - alerts.length;
   const shown = S.allAlerts ? alerts : alerts.slice(0, 3);
   const name = d.company.replace(/\s*(&|and)?\s*(co\.?|company|pvt\.? ltd\.?|ltd\.?|llp)$/i, '').trim();
-  return header('Namaste') + `<div class="wrap">${mismatchCard()}${d.warning ? `<div class="note" style="background:#FEF3F2;border-color:#FDA29B;margin-top:14px">${svg('alert', 22)}<p><b>Check before you trust these numbers.</b> ${esc(d.warning)}</p></div>` : ''}<div class="cols"><div>
+  return header('Namaste') + `<div class="wrap">${mismatchCard()}${auditHomeCard()}${d.warning ? `<div class="note" style="background:#FEF3F2;border-color:#FDA29B;margin-top:14px">${svg('alert', 22)}<p><b>Check before you trust these numbers.</b> ${esc(d.warning)}</p></div>` : ''}<div class="cols"><div>
     <section><h2>Today · ${esc(d.today_long)}</h2>
       <div class="tiles">
         ${tile('Sales today', short(h.sales_today), (h.bills_today === 1 ? '1 bill' : h.bills_today + ' bills') + ' · without GST', '', dr('sales_today'))}
@@ -1322,6 +1341,7 @@ async function setExempt(ledger, on) {
   S.prefs = await post('/api/prefs', {cash_exempt: {[S.company]: l}});
   const r = await api('/api/dashboard?rebuild=1&company=' + encodeURIComponent(S.company));
   if (r && r.ok) S.dash = r.dashboard;
+  auditReset();
   toast(on ? ledger + ' marked as exempt' : ledger + ' checked again');
   render();
 }
@@ -1354,10 +1374,136 @@ function checksView() {
   </div>`;
 }
 
+// ---------- Internal audit (audit.go): what is going wrong, area by area ----------
+const RATE = {high: ['t-red', 'Serious'], medium: ['t-orange', 'Check'], low: ['t-blue', 'To note']};
+function auditReset() { Object.keys(S.bk).forEach(k => { if (k.includes('what=audit')) delete S.bk[k]; }); }
+function auditPeriods() {
+  const d = S.dash, t = d.today_iso, ms = t.slice(0, 8) + '01', h = d.history_from_iso, lim = x => x < h ? h : x;
+  return [['7 days', lim(addDays(t, -6)), t], ['30 days', lim(addDays(t, -29)), t], ['This month', lim(ms), t], ['Last month', lim(addMonths(ms, -1)), addDays(ms, -1)], ['This year', lim(d.year_from_iso), t], ['1 year', lim(addDays(t, -364)), t]];
+}
+function auditP() {
+  if (!S.auditP || S.auditP.co !== S.company) { const p = auditPeriods()[1]; S.auditP = {co: S.company, from: p[1], to: p[2]}; }
+  return S.auditP;
+}
+function setAuditP(p) {
+  const a = auditP(), d = S.dash;
+  Object.assign(a, p);
+  if (!a.from || a.from < d.history_from_iso) a.from = d.history_from_iso;
+  if (!a.to || a.to > d.today_iso) a.to = d.today_iso;
+  if (a.from > a.to) a.from = a.to;
+  render();
+}
+const spanText = (f, t) => f === t ? dmy(f) : dmy(f) + ' to ' + dmy(t);
+function auditChips(p) {
+  const d = S.dash;
+  return `<section class="noprint"><h2 style="font-size:1rem">Period</h2><div class="chips">${auditPeriods().map(([l, f, t]) => `<button class="chip" aria-pressed="${p.from === f && p.to === t}" onclick="setAuditP({from:'${f}',to:'${t}'})">${l}</button>`).join('')}</div>
+    <div class="daterow"><label class="field">From<input type="date" value="${esc(p.from)}" min="${d.history_from_iso}" max="${d.today_iso}" onchange="setAuditP({from:this.value})"></label><label class="field">To<input type="date" value="${esc(p.to)}" min="${d.history_from_iso}" max="${d.today_iso}" onchange="setAuditP({to:this.value})"></label></div></section>`;
+}
+function worst(a) { return a.high ? 'high' : a.medium ? 'medium' : a.low ? 'low' : ''; }
+function mismatchCount() { const m = S.dash.mismatch || []; return {n: m.length ? 1 : 0, serious: m.some(x => x.serious)}; }
+function areaTile(a, p) {
+  let n = a.count, w = worst(a);
+  if (a.id === 'books') { const m = mismatchCount(); n += m.n; if (m.n) w = m.serious ? 'high' : (w === 'high' ? 'high' : 'medium'); }
+  const top = a.findings[0];
+  const count = n ? `<span class="ac r-txt-${w}">${n} <small>${n === 1 ? 'thing to look at' : 'things to look at'}</small></span>` : `<span class="ac r-txt-ok">✓ <small>All clear</small></span>`;
+  const sev = [[a.high, 'serious', 'high'], [a.medium, 'to check', 'medium'], [a.low, 'to note', 'low']].filter(x => x[0]).map(x => `<span class="r-txt-${x[2]}">${x[0]} ${x[1]}</span>`).join(' · ');
+  return `<button type="button" class="areabtn ${w ? 'r-' + w : ''}" data-area="${esc(a.id)}" onclick='openV("auditArea", ${ja({area: a.id, from: p.from, to: p.to})})'>
+    <span class="an">${esc(a.name)}</span>${count}
+    ${sev ? `<span class="sev">${sev}</span>` : ''}
+    ${a.amount >= 1 ? `<span class="small" style="font-weight:700">${short(a.amount)} involved</span>` : ''}
+    <span class="at">${n ? esc(a.id === 'books' && (S.dash.mismatch || []).length ? 'Figures that do not agree with Tally' : top ? top.title : '') : esc(a.blurb)}</span>
+    <span class="go">See ${n ? 'what is wrong' : 'what was checked'} ›</span></button>`;
+}
+function auditView() {
+  const p = auditP(), c = bk({what: 'audit', from: p.from, to: p.to}), a = c.data;
+  const head = header('Internal audit', 'What is going wrong in your business, area by area');
+  if (SNAP) return head + `<div class="wrap"><section><div class="note">${svg('alert', 22)}<p>Open the app on the Tally computer to see the internal audit.</p></div></section></div>`;
+  if (!a) return head + `<div class="wrap">${auditChips(p)}${waitHtml(c)}</div>`;
+  const m = mismatchCount();
+  const total = a.count + m.n;
+  const sum = total ? `<div class="card"><div class="amtrow"><span class="dp ${a.high || m.serious ? 'r-txt-high' : 'r-txt-medium'}">${total}</span><span style="font-weight:700">${total === 1 ? 'thing to look at' : 'things to look at'}</span></div>
+      <p class="small">${a.high ? `<b class="r-txt-high">${a.high} serious</b>${a.high_amount >= 1 ? ' · ' + short(a.high_amount) + ' involved in them' : ''}. ` : 'Nothing serious. '}Tap an area to see each problem, what it means and what to do.</p></div>`
+    : `<div class="note good">${svg('ok', 22)}<p><b>Nothing wrong found.</b> Every check passed for ${esc(a.span)}.</p></div>`;
+  return head + `<div class="wrap">
+    ${m.serious ? `<section><div class="note bad">${svg('alert', 22)}<p><b>Some figures do not agree with Tally's own totals.</b> Findings may be off until this is fixed. See Books below.</p></div></section>` : ''}
+    ${auditChips(p)}
+    <section><h2>${esc(a.span)}</h2>${sum}</section>
+    <section><div class="areagrid">${a.areas.map(x => areaTile(x, p)).join('')}</div></section>
+    ${notesHtml(a.notes)}
+    <section><p class="small muted">Findings marked <b>Today</b> are about balances as they stand today (bills overdue, stock, ledger balances), whatever period you pick. These checks help you and your CA catch problems early. They are not tax advice; your CA makes the final call.</p>
+    <div class="btnrow noprint"><button class="btn sec" onclick="go('checks')">The checks as one list</button>${CLOUD ? '' : `<button class="btn sec" onclick="load(true)">Read Tally again</button>`}</div></section>
+  </div>`;
+}
+function findingCard(f, p) {
+  const r = RATE[f.rating] || RATE.low;
+  return `<article class="card" data-focus="${esc(f.id)}"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="tag ${r[0]}">${r[1]}</span>${f.now ? '<span class="tag t-grey">Today</span>' : ''}</div>
+    <h3>${esc(f.title)}</h3>
+    ${f.sum && f.amount >= 1 ? `<div class="amtrow"><span class="amtbig">${short(f.amount)}</span><span class="small muted">${esc(f.label || '')}</span></div>` : ''}
+    <p>${esc(f.text)}</p>
+    ${f.do ? `<p class="small"><b>What to do:</b> ${esc(f.do)}</p>` : ''}
+    ${f.rule ? `<span class="tiny muted" style="font-weight:600">${esc(f.rule)}</span>` : ''}
+    ${f.how ? `<details class="why"><summary>How we worked this out</summary><p>${esc(f.how)}</p></details>` : ''}
+    ${f.count ? `<button class="btn sec" style="align-self:flex-start" onclick='openV("auditFind", ${ja({id: f.id, from: p.from, to: p.to})})'>See the ${f.count === 1 ? 'entry' : f.count.toLocaleString('en-IN') + ' entries'} ›</button>` : ''}
+  </article>`;
+}
+function auditAreaV(p) {
+  const c = bk({what: 'audit', from: p.from, to: p.to}), a = c.data;
+  if (!a) return xhead('Internal audit') + `<div class="wrap">${waitHtml(c)}</div>`;
+  const ar = a.areas.find(x => x.id === p.area);
+  if (!ar) return xhead('Internal audit') + `<div class="wrap"><section><p>This area was not found.</p></section></div>`;
+  const mm = p.area === 'books' && (S.dash.mismatch || []).length ? mismatchCard() : '';
+  return xhead(ar.name, 'Internal audit · ' + a.span) + `<div class="wrap">
+    ${mm}
+    <section>${ar.findings.map(f => findingCard(f, p)).join('') || (mm ? '' : `<div class="note good">${svg('ok', 22)}<p><b>Nothing wrong found in ${esc(ar.name.toLowerCase())}</b> for ${esc(a.span)}.</p></div>`)}</section>
+    ${ar.clear.length ? `<section><h2>Checked and fine</h2><div class="card"><ul class="clearlist">${ar.clear.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></section>` : ''}
+    ${(ar.soon || []).length ? `<section><h2>Coming soon</h2><div class="card"><ul class="clearlist soon">${ar.soon.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></section>` : ''}
+  </div>`;
+}
+function auditRowJs(r) {
+  if (r.id) return `openVch(${ja(r.id)})`;
+  if (r.ledger) return `openV("led", ${ja({name: r.ledger, from: r.from || S.dash.year_from_iso, to: r.to || S.dash.today_iso})})`;
+  if (r.item) return `openItem(${ja(r.item)})`;
+  return '';
+}
+function auditFindV(p) {
+  const c = bk({what: 'audit', id: p.id, from: p.from, to: p.to}), f = c.data;
+  if (!f) return xhead('Internal audit') + `<div class="wrap">${waitHtml(c)}</div>`;
+  const r = RATE[f.rating] || RATE.low, nums = f.unit === 'numbers';
+  const amt = x => nums ? NF0.format(x) : exact(x);
+  const row = x => {
+    const js = auditRowJs(x);
+    let ex = f.exempt && !CLOUD && !SNAP && (x.ledger || x.title) ? `<button class="linkbtn" onclick='event.stopPropagation();setExempt(${ja(x.ledger || x.title)}, true)'>Exempt ledger</button>` : '';
+    if (x.item && (f.id === 'dead-stock' || f.id === 'negative-stock')) ex += remBtn('item', x.item, 'Remove · stuck for good, stop showing');
+    if (f.area === 'collect' || f.id === 'supplier-advances' || f.id === 'old-balances') ex += remBtn('party', x.title, 'Remove · stuck for good, stop showing');
+    return `<div ${js ? tapAttrs(js) : ''}><span class="name"><b>${esc(x.title || '(no name)')}</b><span class="small muted">${[x.date ? dmy(x.date) : '', esc(x.sub || '')].filter(Boolean).join(' · ')}</span>${x.note ? `<span class="tiny muted">${esc(x.note)}</span>` : ''}${ex}</span><span class="amt" style="text-align:right">${amt(x.amount)}</span></div>`;
+  };
+  const copy = f.title + ' (' + spanText(p.from, p.to) + ')\n' + (f.rows || []).map(x => [x.date ? dmy(x.date) : '', x.title, x.sub, amt(x.amount), x.note].filter(Boolean).join(' · ')).join('\n');
+  return xhead(f.title, 'Internal audit · ' + spanText(p.from, p.to)) + `<div class="wrap">
+    <section><div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="tag ${r[0]}">${r[1]}</span>${f.now ? '<span class="tag t-grey">Today</span>' : ''}</div>
+      ${f.sum ? `<div class="amtrow"><span class="amtbig">${exact(f.amount)}</span><span class="small muted">${esc(f.label || '')}</span></div>` : ''}
+      <p>${esc(f.text)}</p>${f.do ? `<p class="small"><b>What to do:</b> ${esc(f.do)}</p>` : ''}${f.rule ? `<span class="tiny muted" style="font-weight:600">${esc(f.rule)}</span>` : ''}
+      ${f.how ? `<details class="why"><summary>How we worked this out</summary><p>${esc(f.how)}</p></details>` : ''}
+      ${f.exempt && !CLOUD ? exemptNote() : ''}</div></section>
+    <section><h2>${f.count.toLocaleString('en-IN')} ${f.count === 1 ? 'entry' : 'entries'}${f.col ? ` <span class="small muted" style="font-weight:600">· ${esc(f.col)}</span>` : ''}</h2>
+      <div class="list">${paged('af', f.rows || [], row)}${f.sum ? sumRow('Total', exact(f.amount), true) : ''}</div>
+      ${f.shown ? `<p class="small muted">The first ${NF0.format(f.shown)} are shown; the total covers all ${NF0.format(f.count)}.</p>` : ''}
+      ${f.sum ? `<p class="small" style="color:var(--good);font-weight:700">✓ These add up to the figure above.</p>` : ''}
+      <div class="btnrow noprint"><button class="btn sec" onclick='copyText(${ja(copy)})'>Copy list for accountant</button></div></section>
+  </div>`;
+}
+// a short line on Home: how many things the audit found in the last 30 days
+function auditHomeCard() {
+  if (!on('checks') || SNAP) return '';
+  const p = auditPeriods()[1], c = bk({what: 'audit', from: p[1], to: p[2]}), a = c.data;
+  if (!a) return '';
+  const m = mismatchCount(), n = a.count + m.n;
+  return `<section class="noprint"><div class="card" style="flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap">${svg('audit', 26)}<div style="flex:1;min-width:180px"><b>Internal audit, last 30 days</b><br><span class="small ${n ? (a.high || m.serious ? 'r-txt-high' : 'r-txt-medium') : 'r-txt-ok'}" style="font-weight:700">${n ? `${n} ${n === 1 ? 'thing' : 'things'} to look at${a.high ? ` · ${a.high} serious` : ''}` : '✓ Nothing wrong found'}</span></div><button class="btn sec" onclick="S.auditP=null;go('audit')">Open the audit ›</button></div></section>`;
+}
+
 const FEATURES = [
   ['customers', 'Customer alerts', 'Critical, slowing, stopped and new customers; depending on a few'],
   ['stock', 'Stock and profit alerts', 'Below zero, running low, not selling, falling profit'],
-  ['checks', 'Billing, tax, cash and audit checks', 'Bills below cost, double entries, income-tax cash rules, cash below zero'],
+  ['checks', 'Internal audit', 'What is going wrong, area by area: sales, purchases, expenses, cash, stock, tax, books'],
   ['expenses', 'Expense alerts', 'When an expense jumps compared with earlier months'],
   ['payments', 'Payments', 'Bills not yet paid, both ways, with due dates'],
   ['proforma', 'Pro forma invoices', 'Quotes with GST for a customer, to print or send on WhatsApp'],
