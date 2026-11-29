@@ -1,10 +1,10 @@
 {
- "version": "0.17.0",
+ "version": "0.18.0",
  "released": "2026-11-29",
- "notes": "New Audit tab: what is going wrong in your business, area by area, for any period.",
+ "notes": "Audit: TDS checks (brokers, rent, contractors, transport, professionals, big purchases).",
  "windows_amd64": {
-  "url": "https://raw.githubusercontent.com/carjhawar/dheer-works-updates/main/DheerWorks-0.17.0.exe",
-  "sha256": "01fd7c58ebae5162bd3e427e01455d5594c99f2b15fec590ad32099eb319d011",
-  "size": 8862720
+  "url": "https://raw.githubusercontent.com/carjhawar/dheer-works-updates/main/DheerWorks-0.18.0.exe",
+  "sha256": "7bfd8b0993c2d39db521990c09a51ee63326cf1c09c5d870978febc162b6b044",
+  "size": 8891904
  }
 }
