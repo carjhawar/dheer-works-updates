@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dheer Works · home view</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f6f43"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231F6B3A'/%3E%3Cpath d='M9 22c0-8 6-13 14-13-1 8-6 13-14 13z' fill='%23fff'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -78,6 +79,14 @@
   .bar i { display: block; width: 100%; background: var(--bar); border-radius: 6px 6px 0 0; min-height: 2px; }
   .bar.now i { background: var(--green); }
   .bar.low i { background: var(--red); }
+  .mbars { display: grid; gap: 8px; align-items: end; }
+  .mbar { display: flex; flex-direction: column; align-items: stretch; gap: 3px; min-width: 0; cursor: pointer; background: none; border: 0; padding: 0; font: inherit; color: var(--ink); }
+  .mbar .pair { display: flex; gap: 2px; align-items: flex-end; height: 110px; }
+  .mbar .pair i { flex: 1; border-radius: 4px 4px 0 0; min-height: 2px; display: block; }
+  .mbar .s { background: var(--green); } .mbar .e { background: var(--bar); }
+  .mbar span { font-size: .78rem; text-align: center; overflow: hidden; white-space: nowrap; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .85rem; margin-top: 6px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
   .bar span { font-size: .72rem; color: var(--quiet); white-space: nowrap; }
   .bar.now span { color: var(--ink); font-weight: 700; }
   .note { display: flex; gap: 10px; align-items: flex-start; background: var(--orange-bg); color: var(--orange); border-radius: 12px; padding: 12px; }
@@ -93,7 +102,7 @@
   .meter { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; } .meter i { display: block; height: 8px; background: var(--green); }
   .meter.warn i { background: #B54708; }
   label.field { display: flex; flex-direction: column; gap: 6px; font-size: .85rem; font-weight: 600; color: var(--ink2); }
-  input[type=search], input[type=text], input[type=number], select { min-height: 48px; border: 1px solid var(--field); border-radius: 12px; padding: 0 14px; color: var(--ink); background: #fff; width: 100%; }
+  input[type=search], input[type=text], input[type=number], input[type=password], input[type=time], input[type=email], select { min-height: 48px; border: 1px solid var(--field); border-radius: 12px; padding: 0 14px; color: var(--ink); background: #fff; width: 100%; }
   .switchrow { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-top: 1px solid var(--line); }
   .switchrow:first-child { border-top: 0; }
   .switchrow .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -118,6 +127,10 @@
   details summary { cursor: pointer; font-weight: 600; color: var(--green); min-height: 32px; display: flex; align-items: center; }
   .checkrow { border-top: 1px solid var(--line); padding: 12px 0; display: flex; flex-direction: column; gap: 6px; }
   .checkrow:first-child { border-top: 0; }
+  .remrow { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-top: 1px solid var(--line); cursor: pointer; min-height: 56px; }
+  .remrow:first-child { border-top: 0; }
+  .remrow input[type=checkbox] { width: 26px; height: 26px; flex: none; accent-color: var(--green); }
+  .remrow .name { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .answers { display: flex; gap: 6px; flex-wrap: wrap; }
   .answers button { min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--field); background: #fff; }
   .answers button.on.yes { background: var(--good); border-color: var(--good); color: #fff; }
@@ -188,6 +201,8 @@
   .tap:hover { background: var(--bg); }
   .tap:focus-visible, .bookbtn:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
   .tile.tap::after { content: "See the entries ›"; font-size: .78rem; font-weight: 700; color: var(--green); margin-top: 2px; }
+  html[lang=hi] .tile.tap::after { content: "एंट्री देखें ›"; }
+  html[lang=bn] .tile.tap::after { content: "এন্ট্রি দেখুন ›"; }
   .list > div.tap .amt::after { content: " ›"; color: var(--quiet); font-weight: 600; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .daterow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; max-width: 460px; }
@@ -230,7 +245,7 @@
 </div></div>
 <div class="toast hidden" id="toast"></div>
 
-<script>window.DW_CLOUD = {"url": "https://zqfbirlmksbpalkvxqka.supabase.co", "key": "sb_publishable_Zt2pp-RgZf60h0RSe9ZOsA_xAezRkWf", "version": "0.19.0"};</script>
+<script>window.DW_CLOUD = {"url": "https://zqfbirlmksbpalkvxqka.supabase.co", "key": "sb_publishable_Zt2pp-RgZf60h0RSe9ZOsA_xAezRkWf", "version": "0.20.0"};</script>
 <script src="wasm_exec.js"></script>
 <script>
 const ICON = {
@@ -266,13 +281,323 @@ function short(n) {
   return inr(n);
 }
 function qty(q, unit) { return (q < 0 ? '−' : '') + NFQ.format(Math.abs(q)) + (unit ? ' ' + unit : ''); }
-function toast(t) { const el = $('toast'); el.textContent = t; el.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.add('hidden'), 2600); }
+// ---- Hindi and Bengali: the screen's fixed words (labels, buttons, headings), switched on More ----
+// Names, numbers and Tally's own words stay as they are. English | हिंदी | বাংলা, one per line.
+const LANG_WORDS = `Home|होम|হোম
+Audit|ऑडिट|অডিট
+Payments|लेना-देना|পাওনা-দেনা
+Pro forma|प्रोफ़ॉर्मा|প্রোফর্মা
+Customers|ग्राहक|গ্রাহক
+Stock|स्टॉक|স্টক
+Books|खाता-बही|খাতা
+More|और|আরও
+Read Tally again|टैली फिर से पढ़ें|ট্যালি আবার পড়ুন
+Get the latest from the office|ऑफ़िस से ताज़ा आँकड़े लें|অফিস থেকে নতুন হিসাব আনুন
+Cash|नकद|নগদ
+Main menu|मुख्य मेन्यू|প্রধান মেনু
+Company|कंपनी|কোম্পানি
+All companies…|सभी कंपनियाँ…|সব কোম্পানি…
+All companies|सभी कंपनियाँ|সব কোম্পানি
+Back|पीछे|ফিরে যান
+Total|कुल|মোট
+Today|आज|আজ
+This month|इस महीने|এই মাসে
+Last month|पिछले महीने|গত মাসে
+This year|इस साल|এই বছর
+Last year|पिछले साल|গত বছর
+From|से|থেকে
+To|तक|পর্যন্ত
+From month|किस महीने से|কোন মাস থেকে
+To month|किस महीने तक|কোন মাস পর্যন্ত
+Date|तारीख|তারিখ
+Rate|भाव|দর
+Qty|मात्रा|পরিমাণ
+Quantity:|मात्रा:|পরিমাণ:
+Item|माल|মাল
+Name|नाम|নাম
+Customer|ग्राहक|গ্রাহক
+Profit|मुनाफ़ा|লাভ
+Sales|बिक्री|বিক্রি
+Purchases|ख़रीद|কেনা
+Expenses|ख़र्च|খরচ
+Overdue|मियाद पार|মেয়াদ পার
+Due|देय|দেয়
+Not due yet|अभी देय नहीं|এখনও দেয় নয়
+To receive|लेना है|পাওনা
+To pay|देना है|দেনা
+Customers owe you|ग्राहकों से लेना है|গ্রাহকদের কাছে পাওনা
+You owe suppliers|सप्लायरों को देना है|সাপ্লায়ারদের দেনা
+Money to collect|वसूली|আদায়
+Money received|आई रक़म|পাওয়া টাকা
+Sales today|आज की बिक्री|আজকের বিক্রি
+Sales this month|इस महीने की बिक्री|এই মাসের বিক্রি
+so far, without GST|अब तक, GST के बिना|এ পর্যন্ত, GST ছাড়া
+Cash in hand|हाथ में नकद|হাতে নগদ
+Stock value|स्टॉक की क़ीमत|স্টকের দাম
+Money stuck|फँसा पैसा|আটকে থাকা টাকা
+is not working for you|आपके काम नहीं आ रहा|আপনার কাজে লাগছে না
+Needs your attention|ध्यान दें|নজর দিন
+See the entries|एंट्री देखें|এন্ট্রি দেখুন
+See the entry|एंट्री देखें|এন্ট্রি দেখুন
+Open customers|ग्राहक खोलें|গ্রাহক খুলুন
+Open stock|स्टॉक खोलें|স্টক খুলুন
+Open the audit|ऑडिट खोलें|অডিট খুলুন
+Checked against Tally|टैली से मिलाया|ট্যালির সঙ্গে মেলানো
+Agrees|मिलता है|মিলেছে
+agrees with Tally|टैली से मिलता है|ট্যালির সঙ্গে মেলে
+same as Tally|टैली जैसा ही|ট্যালির মতোই
+Does not match|नहीं मिलता|মেলেনি
+Matches|मिलता है|মেলে
+Not sure|पक्का नहीं|নিশ্চিত নই
+All clear|सब ठीक|সব ঠিক
+All fine|सब ठीक|সব ঠিক
+all fine|सब ठीक|সব ঠিক
+Checked and fine|जाँचा, ठीक है|দেখা হয়েছে, ঠিক আছে
+Checked and found fine|जाँचा, ठीक है|দেখা হয়েছে, ঠিক আছে
+Possible issue|संभावित गड़बड़|সম্ভাব্য গোলমাল
+possible issues|संभावित गड़बड़|সম্ভাব্য গোলমাল
+Critical|गंभीर|গুরুতর
+Serious|गंभीर|গুরুতর
+To check|जाँचें|যাচাই করুন
+To note|ध्यान रखें|খেয়াল রাখুন
+to note|ध्यान रखें|খেয়াল রাখুন
+things to look at|बातें देखनी हैं|বিষয় দেখার আছে
+thing to look at|बात देखनी है|বিষয় দেখার আছে
+What to do:|क्या करें:|কী করবেন:
+How we worked this out|हमने यह कैसे निकाला|আমরা কীভাবে হিসাব করেছি
+How we worked this out · what to do|कैसे निकाला · क्या करें|কীভাবে হিসাব · কী করবেন
+How:|कैसे:|কীভাবে:
+Mark as looked into|देख लिया, निशान लगाएँ|দেখা হয়েছে বলে চিহ্ন দিন
+Take off the mark|निशान हटाएँ|চিহ্ন সরান
+Save|सेव करें|সেভ করুন
+Cancel|रद्द करें|বাতিল
+Print|प्रिंट|প্রিন্ট
+Copy|कॉपी|কপি
+Copy the message|संदेश कॉपी करें|বার্তা কপি করুন
+Search|खोजें|খুঁজুন
+Show|दिखाएँ|দেখান
+Change|बदलें|বদলান
+Check|जाँचें|যাচাই করুন
+Internal audit|अंदरूनी ऑडिट|অভ্যন্তরীণ অডিট
+Period|अवधि|সময়কাল
+Health score:|सेहत अंक:|স্বাস্থ্য নম্বর:
+Cash and bank|नकद और बैंक|নগদ ও ব্যাংক
+Tax and GST|टैक्स और GST|ট্যাক্স ও GST
+Send reminders|याद दिलाएँ|তাগাদা পাঠান
+Send on WhatsApp|WhatsApp पर भेजें|WhatsApp-এ পাঠান
+Send reminder on WhatsApp|WhatsApp पर याद दिलाएँ|WhatsApp-এ তাগাদা পাঠান
+to collect|वसूलना है|আদায় বাকি
+to pay|देना है|দিতে হবে
+Overdue: follow up|मियाद पार: तगादा करें|মেয়াদ পার: তাগাদা দিন
+Overdue: pay first|मियाद पार: पहले चुकाएँ|মেয়াদ পার: আগে মেটান
+Overdue from customers|ग्राहकों से मियाद पार|গ্রাহকদের মেয়াদ পার
+Suppliers|सप्लायर|সাপ্লায়ার
+Cash and bank today|आज नकद और बैंक|আজ নগদ ও ব্যাংক
+Call today: due to order|आज फ़ोन करें: ऑर्डर का समय|আজ ফোন করুন: অর্ডারের সময়
+MOST URGENT|सबसे ज़रूरी|সবচেয়ে জরুরি
+Bought this year:|इस साल ख़रीदा:|এ বছর কিনেছেন:
+Last payment:|आख़िरी भुगतान:|শেষ পেমেন্ট:
+Make a pro forma for them|इनके लिए प्रोफ़ॉर्मा बनाएँ|এঁদের জন্য প্রোফর্মা বানান
+All customers|सभी ग्राहक|সব গ্রাহক
+Find a customer|ग्राहक खोजें|গ্রাহক খুঁজুন
+Slowing down|धीमे पड़ रहे|কমে আসছে
+New|नए|নতুন
+Stopped buying|ख़रीदना बंद|কেনা বন্ধ
+Big buyer|बड़े ख़रीदार|বড় খদ্দের
+All stock items, with every movement|सारा स्टॉक, हर आवक-जावक के साथ|সব স্টক, প্রতিটি আসা-যাওয়া সহ
+How old is the stock|स्टॉक कितना पुराना है|স্টক কত পুরনো
+Stock in each godown|हर गोदाम का स्टॉक|প্রতিটি গুদামের স্টক
+Goods in and out of each godown|हर गोदाम में आया-गया माल|প্রতিটি গুদামে আসা-যাওয়া মাল
+Stock by lot or batch|लॉट या बैच के हिसाब से स्टॉक|লট বা ব্যাচ অনুযায়ী স্টক
+Stock by lot|लॉट के हिसाब से स्टॉक|লট অনুযায়ী স্টক
+selling fast|तेज़ बिक रहा|দ্রুত বিক্রি হচ্ছে
+not selling|नहीं बिक रहा|বিক্রি হচ্ছে না
+below zero|शून्य से नीचे|শূন্যের নিচে
+Below zero in Tally|टैली में शून्य से नीचे|ট্যালিতে শূন্যের নিচে
+Running low|कम हो रहा|কমে যাচ্ছে
+Order now|अभी ऑर्डर करें|এখনই অর্ডার দিন
+Rates today|आज के भाव|আজকের দর
+Buying rate|ख़रीद भाव|কেনা দর
+Selling rate|बिक्री भाव|বিক্রি দর
+Margin|मार्जिन|মার্জিন
+Profit going down|मुनाफ़ा घट रहा|লাভ কমছে
+Accounts|खाते|হিসাব
+All ledgers|सभी खाते|সব লেজার
+Cash book|कैश बुक|ক্যাশ বই
+Bank book|बैंक बुक|ব্যাংক বই
+Statements|विवरण|বিবরণী
+Profit and Loss|लाभ-हानि|লাভ-ক্ষতি
+Balance Sheet|बैलेंस शीट|ব্যালান্স শিট
+Trial Balance|ट्रायल बैलेंस|ট্রায়াল ব্যালান্স
+Cash flow|नकदी का आना-जाना|নগদের আসা-যাওয়া
+Balance confirmations|बैलेंस पुष्टि पत्र|ব্যালান্স নিশ্চিতকরণ চিঠি
+Balance confirmation letter|बैलेंस पुष्टि पत्र|ব্যালান্স নিশ্চিতকরণ চিঠি
+Entries|एंट्री|এন্ট্রি
+Day Book|डे बुक|ডে বুক
+Sales register|बिक्री रजिस्टर|বিক্রি রেজিস্টার
+Purchase register|ख़रीद रजिस्टर|কেনা রেজিস্টার
+Receipts|प्राप्तियाँ|প্রাপ্তি
+Money paid|दिया गया पैसा|দেওয়া টাকা
+Journals|जर्नल|জার্নাল
+Credit notes|क्रेडिट नोट|ক্রেডিট নোট
+Debit notes|डेबिट नोट|ডেবিট নোট
+Sales returns|बिक्री वापसी|বিক্রি ফেরত
+Purchase returns|ख़रीद वापसी|কেনা ফেরত
+Stock items|स्टॉक आइटम|স্টক আইটেম
+Turn features on or off|सुविधाएँ चालू या बंद करें|সুবিধা চালু বা বন্ধ করুন
+Text size|अक्षरों का आकार|লেখার মাপ
+Normal|सामान्य|সাধারণ
+Large|बड़ा|বড়
+Extra large|बहुत बड़ा|খুব বড়
+Language|भाषा|ভাষা
+For your bank|आपके बैंक के लिए|আপনার ব্যাংকের জন্য
+See it from home|घर से देखें|বাড়ি থেকে দেখুন
+Your email|आपका ईमेल|আপনার ইমেল
+Turn on|चालू करें|চালু করুন
+Turn off|बंद करें|বন্ধ করুন
+Send now|अभी भेजें|এখনই পাঠান
+What was done in the app|ऐप में क्या-क्या किया गया|অ্যাপে কী কী করা হয়েছে
+See what was done|देखें क्या किया गया|কী করা হয়েছে দেখুন
+Look again|फिर से देखें|আবার দেখুন
+Updates|अपडेट|আপডেট
+Check for updates|अपडेट देखें|আপডেট দেখুন
+Back up now|अभी बैकअप लें|এখনই ব্যাকআপ নিন
+Backups of the app's data|ऐप के डेटा का बैकअप|অ্যাপের ডেটার ব্যাকআপ
+Keep your Tally data safe|अपना टैली डेटा सुरक्षित रखें|আপনার ট্যালি ডেটা নিরাপদ রাখুন
+This app cannot change your Tally data.|यह ऐप आपका टैली डेटा बदल नहीं सकता।|এই অ্যাপ আপনার ট্যালি ডেটা বদলাতে পারে না।
+The app only reads Tally. It never changes your books.|ऐप सिर्फ़ टैली पढ़ता है। आपके खाते कभी नहीं बदलता।|অ্যাপ শুধু ট্যালি পড়ে। আপনার খাতা কখনও বদলায় না।
+Tally connection|टैली कनेक्शन|ট্যালি সংযোগ
+Checks|जाँच|যাচাই
+The checks as one list|सारी जाँच एक सूची में|সব যাচাই এক তালিকায়
+Save the audit as PDF|ऑडिट PDF में सेव करें|অডিট PDF-এ সেভ করুন
+Save or send this list|यह सूची सेव करें या भेजें|এই তালিকা সেভ করুন বা পাঠান
+Save as Excel file|Excel फ़ाइल में सेव करें|Excel ফাইলে সেভ করুন
+Send the list on WhatsApp|सूची WhatsApp पर भेजें|তালিকা WhatsApp-এ পাঠান
+Print the list or save as PDF|सूची प्रिंट करें या PDF बनाएँ|তালিকা প্রিন্ট করুন বা PDF বানান
+Close|बंद करें|বন্ধ করুন
+Orders still to supply|भेजने बाकी ऑर्डर|পাঠাতে বাকি অর্ডার
+Orders still to receive|आने बाकी ऑर्डर|আসতে বাকি অর্ডার
+Bills not yet paid, with their due dates|बिना चुके बिल, देय तारीख के साथ|না মেটানো বিল, দেয় তারিখ সহ
+Credit days|उधार के दिन|ধারের দিন
+Default credit period|सामान्य उधार अवधि|সাধারণ ধারের সময়
+Pending|बाकी|বাকি
+Credit limit|उधार सीमा|ধারের সীমা
+Follow-up notes|तगादे के नोट|তাগাদার নোট
+What did they say?|उन्होंने क्या कहा?|ওঁরা কী বললেন?
+Promised to pay by|इस तारीख तक देने का वादा|এই তারিখের মধ্যে দেওয়ার কথা
+Save note|नोट सेव करें|নোট সেভ করুন
+Interest on late bills|देर वाले बिलों पर ब्याज|দেরির বিলে সুদ
+Ledger statement|खाता विवरण|খাতার বিবরণ
+All customers|सभी ग्राहक|সব গ্রাহক
+Bills not paid yet|बिना चुके बिल|না মেটানো বিল
+Recently paid|हाल में चुकाए|সম্প্রতি মেটানো
+Gross profit|सकल मुनाफ़ा|মোট লাভ
+Net loss|शुद्ध घाटा|নিট ক্ষতি
+Net profit|शुद्ध मुनाफ़ा|নিট লাভ
+Cost of goods sold|बिके माल की लागत|বিক্রি মালের খরচ
+Month by month|महीने-दर-महीने|মাস অনুযায়ী
+Week by week|हफ़्ते-दर-हफ़्ते|সপ্তাহ অনুযায়ী
+Usual monthly payments|हर महीने के सामान्य भुगतान|প্রতি মাসের সাধারণ পেমেন্ট
+All companies side by side|सभी कंपनियाँ एक साथ|সব কোম্পানি পাশাপাশি
+Read them now|अभी पढ़ें|এখনই পড়ুন
+Search every company|हर कंपनी में खोजें|সব কোম্পানিতে খুঁজুন
+Related parties|संबंधित पक्ष|সম্পর্কিত পক্ষ
+Open:|खोलें:|খুলুন:
+Called|फ़ोन किया|ফোন করা হয়েছে
+Remove for good|हमेशा के लिए हटाएँ|চিরতরে সরান
+Checked it|देख लिया|দেখে নিয়েছি
+hide for now|अभी छिपाएँ|এখন লুকান
+Remove|हटाएँ|সরান
+stop showing|दिखाना बंद|দেখানো বন্ধ
+money stuck|पैसा फँसा|টাকা আটকে
+stock stuck|स्टॉक फँसा|স্টক আটকে
+Estimate|अनुमान|আনুমানিক
+Regular|नियमित|নিয়মিত
+Coming soon|जल्द आ रहा है|শিগগির আসছে
+Namaste|नमस्ते|নমস্কার
+Customers pay in (days)|ग्राहक कितने दिन में देते हैं|গ্রাহক কত দিনে দেন
+You pay suppliers in (days)|आप सप्लायरों को कितने दिन में देते हैं|আপনি সাপ্লায়ারদের কত দিনে দেন
+Bills to receive|लेने वाले बिल|পাওনা বিল
+Sign in|साइन इन करें|সাইন ইন করুন
+Email|ईमेल|ইমেল
+Password|पासवर्ड|পাসওয়ার্ড
+Staff: first time here?|स्टाफ़: पहली बार?|স্টাফ: প্রথমবার?
+I have a joining code|मेरे पास जुड़ने का कोड है|আমার কাছে যোগ দেওয়ার কোড আছে
+Join|जुड़ें|যোগ দিন
+Joining code|जुड़ने का कोड|যোগ দেওয়ার কোড
+A password|एक पासवर्ड|একটি পাসওয়ার্ড
+Sign out|साइन आउट|সাইন আউট
+Staff|स्टाफ़|স্টাফ
+Add|जोड़ें|যোগ করুন
+Take off|हटाएँ|সরান
+Top customers in November|नवंबर के बड़े ग्राहक|নভেম্বরের বড় গ্রাহক
+Profit by customer this year|इस साल ग्राहक-वार मुनाफ़ा|এ বছর গ্রাহক অনুযায়ী লাভ
+Who is late in paying?|कौन देर से दे रहा है?|কে দেরিতে দিচ্ছেন?
+Why sales changed|बिक्री क्यों बदली|বিক্রি কেন বদলাল
+Selling fast this week|इस हफ़्ते तेज़ बिक रहा|এই সপ্তাহে দ্রুত বিক্রি
+Last bought from|आख़िरी बार यहाँ से ख़रीदा|শেষ কেনা হয়েছে
+Everything in Tally, from the last reading|टैली की सारी जानकारी, पिछली पढ़ाई से|ট্যালির সব তথ্য, শেষ পড়া থেকে
+Every entry, day by day|हर एंट्री, दिन-ब-दिन|প্রতিটি এন্ট্রি, দিন অনুযায়ী
+Sales, costs and profit, any months|बिक्री, लागत और मुनाफ़ा, किसी भी महीने का|বিক্রি, খরচ ও লাভ, যেকোনো মাসের
+What the business owns and owes|कारोबार के पास क्या है और किसका देना है|ব্যবসার কী আছে আর কার কাছে দেনা
+Where cash and bank money came from and went|नकद और बैंक का पैसा कहाँ से आया, कहाँ गया|নগদ ও ব্যাংকের টাকা কোথা থেকে এল, কোথায় গেল
+Every expense, against the months before|हर ख़र्च, पिछले महीनों से तुलना|প্রতিটি খরচ, আগের মাসের তুলনায়
+Search a ledger, item or bill number|खाता, माल या बिल नंबर खोजें|লেজার, মাল বা বিল নম্বর খুঁজুন
+Ask anything in English, हिंदी or বাংলা · coming soon|अंग्रेज़ी, हिंदी या বাংলা में कुछ भी पूछें · जल्द|ইংরেজি, হিন্দি বা বাংলায় যা খুশি জিজ্ঞেস করুন · শিগগির
+Payments and what they cleared|भुगतान और उनसे चुके बिल|পেমেন্ট ও তাতে মেটানো বিল
+Bills took to clear|बिल चुकने में लगे|বিল মিটতে লেগেছে
+Credit notes|क्रेडिट नोट|ক্রেডিট নোট
+Closing stock value in Tally|टैली में अंतिम स्टॉक की क़ीमत|ট্যালিতে শেষ স্টকের দাম
+What the business owes (capital and liabilities)|कारोबार की देनदारी (पूँजी और देनदारियाँ)|ব্যবসার দেনা (মূলধন ও দায়)
+What the business owns (assets)|कारोबार की संपत्ति|ব্যবসার সম্পদ
+Value still to supply, at the order rates|भेजने बाकी माल की क़ीमत, ऑर्डर के भाव पर|পাঠাতে বাকি মালের দাম, অর্ডারের দরে
+Older lots|पुराने लॉट|পুরনো লট
+Total at buying rates|ख़रीद भाव पर कुल|কেনা দরে মোট
+Income tax|आयकर|আয়কর
+Customer alerts|ग्राहक चेतावनी|গ্রাহক সতর্কতা
+When they call|जब वे फ़ोन करें|যখন ওঁরা ফোন করবেন`;
+const LANG = {hi: {}, bn: {}};
+LANG_WORDS.split('\n').forEach(l => { const [en, hi, bn] = l.split('|'); if (en && hi && bn) { LANG.hi[en.trim().toLowerCase()] = hi.trim(); LANG.bn[en.trim().toLowerCase()] = bn.trim(); } });
+function trWord(s, L) {
+  const k = s.toLowerCase();
+  if (L[k]) return L[k];
+  const m = s.match(/^([✓‹←•\s]*)(.*?)([\s›✓]*)$/);
+  if (m && m[2] && m[2] !== s && L[m[2].toLowerCase()]) return m[1] + L[m[2].toLowerCase()] + m[3];
+  if (s.includes(' · ')) { const t = s.split(' · ').map(x => L[x.trim().toLowerCase()]); if (t.every(Boolean)) return t.join(' · '); }
+  return null;
+}
+function translate(root) {
+  const L = LANG[S.prefs && S.prefs.lang];
+  document.documentElement.lang = L ? S.prefs.lang : 'en';
+  if (!L || !root) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let n;
+  while ((n = w.nextNode())) {
+    const raw = n.nodeValue, s = raw.trim();
+    if (!s || s.length > 160 || !/[A-Za-z]/.test(s)) continue;
+    const pe = n.parentElement;
+    if (pe && pe.closest('script,style,textarea,.mono,.name > b,[data-keep]')) continue;
+    const t = trWord(s.replace(/\s+/g, ' '), L);
+    if (t) n.nodeValue = raw.replace(s, t);
+  }
+  root.querySelectorAll('[placeholder],[aria-label],[title]').forEach(e => ['placeholder', 'aria-label', 'title'].forEach(a => { const v = e.getAttribute(a); const t = v && trWord(v.trim(), L); if (t) e.setAttribute(a, t); }));
+}
+function langChips() {
+  return `<section><h2>Language · भाषा · ভাষা</h2><div class="seg" role="group" aria-label="Language">${[['en', 'English'], ['hi', 'हिंदी'], ['bn', 'বাংলা']].map(([k, l]) => `<button class="chip" data-keep id="lang-${k}" aria-pressed="${(S.prefs.lang || 'en') === k}" onclick="setLang('${k}')">${l}</button>`).join('')}</div><p class="small muted">The buttons, headings and labels change; names and figures stay as in Tally.</p></section>`;
+}
+async function setLang(k) {
+  S.prefs.lang = k;
+  if (CLOUD) { const s = csSaved(); if (s) { s.lang = k; csKeep(s); } }
+  else if (!SNAP) S.prefs = await post('/api/prefs', {lang: k});
+  render();
+}
+function toast(t) { const el = $('toast'); el.textContent = t; translate(el); el.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.add('hidden'), 2600); }
 
 const S = {
   tab: 'home', company: '', companies: [], dash: null, status: null, prefs: {features: {customers: true, stock: true, checks: true, expenses: true}, text_size: 'large', interest_rate: 12, hidden: {}, bank: {stock_margin: 25, debt_margin: 40, debt_days: 90, limit: 0}},
   custSeg: 'all', custSearch: '', custShow: 30, open: {}, allAlerts: false, answers: {}, setupMsg: '', error: '', partyKind: 'customer',
 };
-const on = f => S.prefs.features[f] !== false;
+const on = f => (S.prefs.features || {})[f] !== false;
 
 async function api(path, opts) { if (CLOUD) return cloudApi(path, opts); const r = await fetch(path, opts); return r.json(); }
 const post = (path, body) => api(path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body || {})});
@@ -321,6 +646,7 @@ async function load(refresh, full) {
   clearInterval(poll);
   $('overlay').classList.add('hidden');
   render();
+  if (S.dash && S.thenOpen) { const t = S.thenOpen; S.thenOpen = null; openV(t.v, t.p); } // from a search across companies
 }
 
 function applyPrefs() { document.documentElement.className = 'ts-' + (S.prefs.text_size || 'large'); }
@@ -395,7 +721,135 @@ function xhead(title, sub) {
 // a long list: the first 100, then a button for more
 function paged(key, rows, fn, first) {
   const t = topV(), n = (t && t.shown[key]) || first || 100, left = rows.length - n;
-  return rows.slice(0, n).map(fn).join('') + (left > 0 ? `<div><button class="btn sec" onclick="showMore('${key}', ${n + 200})">Show ${Math.min(200, left)} more <span class="small">(${left.toLocaleString('en-IN')} not shown)</span></button></div>` : '');
+  LISTS[key] = {rows, fn, n: Math.min(n, rows.length)}; // so that "Save or send" takes every row, not only those shown
+  return rows.slice(0, n).map(fn).join('') + `<template data-list="${esc(key)}"></template>` + (left > 0 ? `<div class="more"><button class="btn sec" onclick="showMore('${key}', ${n + 200})">Show ${Math.min(200, left)} more <span class="small">(${left.toLocaleString('en-IN')} not shown)</span></button></div>` : '');
+}
+// ---- Save or send any list on the screen: an Excel file, a WhatsApp message, print or PDF ----
+const LISTS = {};
+function shareKey() { return S.stack.length ? S.stack.length + ':' + topV().v : S.tab; }
+function shareBar(html) {
+  if (!html.includes('class="list"') || (!S.stack.length && ['home', 'more', 'bank'].includes(S.tab))) return '';
+  if (S.shareOpen !== shareKey()) return `<div class="wrap noprint"><section><button class="btn sec" id="shareOpen" onclick="S.shareOpen=shareKey();render()">Save or send this list</button></section></div>`;
+  return `<div class="wrap noprint"><section class="card" id="shareBar"><b>Save or send this list</b>
+    <div class="btnrow"><button class="btn" id="shareXlsx" onclick="shareXlsx()">Save as Excel file</button><button class="btn sec" id="shareWa" onclick="shareWa()">Send the list on WhatsApp</button><button class="btn sec" id="sharePrint" onclick="sharePrint()">Print the list or save as PDF</button></div>
+    <button class="linkbtn" onclick="S.shareOpen=null;render()">Close</button></section></div>`;
+}
+const shareTitle = () => { const h = document.querySelector('#page h1'); return (h ? h.innerText.trim() : 'List').replace(/\s+/g, ' '); };
+// every list on the screen: its heading and rows (all of them, even those not shown yet)
+function shareLists() {
+  const out = [];
+  document.querySelectorAll('#page .list').forEach((L, i) => {
+    if (L.closest('#shareBar') || L.parentElement.closest('.list')) return;
+    const kids = [...L.children], ti = kids.findIndex(k => k.tagName === 'TEMPLATE' && k.dataset.list);
+    let rows = kids.filter(k => k.tagName === 'DIV' && !k.classList.contains('more'));
+    if (ti >= 0 && LISTS[kids[ti].dataset.list]) {
+      const reg = LISTS[kids[ti].dataset.list], before = kids.slice(0, ti).filter(k => k.tagName === 'DIV'), after = kids.slice(ti + 1).filter(k => k.tagName === 'DIV' && !k.classList.contains('more'));
+      const tmp = document.createElement('div'); tmp.innerHTML = reg.rows.map(reg.fn).join('');
+      rows = [...before.slice(0, before.length - reg.n), ...tmp.children, ...after];
+    }
+    rows = rows.map(shareCells).filter(r => r[0] || r[2]);
+    if (!rows.length) return;
+    const sec = L.closest('section'), h = sec && sec.querySelector('h2, h3');
+    out.push({name: (h ? h.textContent.replace(/\s+/g, ' ').trim() : '') || 'List ' + (i + 1), rows});
+  });
+  return out;
+}
+function shareCells(d) {
+  const t = e => (e ? e.textContent : '').replace(/\s+/g, ' ').trim();
+  const name = d.querySelector('.name'), amt = d.querySelector('.amt');
+  let title = '', parts = [];
+  if (name) {
+    const b = name.querySelector('b');
+    title = b ? t(b) : t(name.firstChild);
+    [...name.children].forEach(c => { if (c !== b && !c.contains(b) && !['BUTTON', 'A', 'INPUT'].includes(c.tagName) && !c.classList.contains('chips')) { const x = t(c); if (x) parts.push(x); } });
+  } else title = t(d.querySelector('b') || d);
+  let a = '';
+  if (amt) { const f = [...amt.childNodes].find(n => n.textContent.trim()); a = t(f).replace(/ ›$/, ''); }
+  return [title, parts.join(' · '), a];
+}
+// "₹1,23,456.00 Dr" -> {n: -123456, dc: 'Dr'}; anything else stays text
+function shareNum(s) {
+  const m = String(s).replace(/[₹,\s]/g, '').match(/^([−-])?(\d+(?:\.\d+)?)(Dr|Cr)?$/);
+  if (!m) return null;
+  return {n: (m[1] ? -1 : 1) * Number(m[2]), dc: m[3] || ''};
+}
+function shareXlsx() {
+  const lists = shareLists();
+  if (!lists.length) return toast('Nothing to save on this screen');
+  const title = shareTitle(), used = {};
+  const sheets = lists.map(l => {
+    let nm = (lists.length === 1 && /^List \d+$/.test(l.name) ? title : l.name).replace(/[\[\]:*?\/\\]/g, ' ').replace(/\s+/g, ' ').slice(0, 28).trim() || 'List';
+    while (used[nm.toLowerCase()]) nm = nm.slice(0, 26) + ' ' + (used[nm.toLowerCase()]++ + 1);
+    used[nm.toLowerCase()] = 1;
+    const nums = l.rows.map(r => shareNum(r[2])), money = nums.filter(Boolean).length >= Math.max(1, l.rows.length / 2), dc = nums.some(x => x && x.dc);
+    const head = ['Name', 'Details', money ? 'Amount (₹)' : 'Figure'].concat(dc ? ['Dr / Cr'] : []);
+    const rows = l.rows.map((r, i) => { const x = nums[i]; return [r[0], r[1], money && x ? (x.dc ? Math.abs(x.n) : x.n) : r[2]].concat(dc ? [x ? x.dc : ''] : []); });
+    return {name: nm, head, rows, title: title + (l.name && l.name !== title && !/^List \d+$/.test(l.name) ? ' · ' + l.name : '')};
+  });
+  const blob = new Blob([xlsxFile(sheets, S.company)], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = (title + ' ' + (S.company || '')).replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim() + '.xlsx';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  S.lastXlsx = sheets; toast('Excel file saved (in your Downloads)');
+}
+function shareWa() {
+  const lists = shareLists();
+  if (!lists.length) return toast('Nothing to send on this screen');
+  let txt = shareTitle() + ' · ' + (S.company || '') + '\n', n = 0, total = lists.reduce((s, l) => s + l.rows.length, 0);
+  for (const l of lists) {
+    if (lists.length > 1) txt += '\n' + l.name + '\n';
+    for (const r of l.rows) { const line = '• ' + [r[0], r[1], r[2]].filter(Boolean).join(' · ') + '\n'; if (txt.length + line.length > 3000) break; txt += line; n++; }
+  }
+  if (n < total) txt += `…and ${total - n} more. Ask for the Excel file for the full list.\n`;
+  S.lastWa = txt;
+  window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+}
+function sharePrint() {
+  const t = topV(), keep = t ? Object.assign({}, t.shown) : null;
+  if (t) Object.keys(LISTS).forEach(k => { t.shown[k] = 1e9; });
+  S.shareOpen = null; render();
+  const back = () => { if (t) { t.shown = keep; render(); } window.removeEventListener('afterprint', back); };
+  window.addEventListener('afterprint', back);
+  setTimeout(() => window.print(), 300);
+}
+// A small .xlsx writer: one sheet per list, the heading row in bold, amounts as numbers. The zip is
+// "stored" (not compressed), which every spreadsheet program opens.
+function xlsxFile(sheets, company) {
+  const X = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
+  const col = i => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+  const cell = (v, r, c, st) => typeof v === 'number' && isFinite(v) ? `<c r="${col(c)}${r}" s="${st || 2}"><v>${v}</v></c>` : `<c r="${col(c)}${r}" t="inlineStr"${st ? ` s="${st}"` : ''}><is><t xml:space="preserve">${X(v == null ? '' : v)}</t></is></c>`;
+  const sheetXml = sh => {
+    const rows = [[sh.title], [company || ''], [], sh.head, ...sh.rows];
+    const widths = sh.head.map((_, c) => Math.min(60, Math.max(10, ...sh.rows.slice(0, 500).map(r => String(r[c] == null ? '' : r[c]).length + 2), String(sh.head[c]).length + 2)));
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.map((r, i) => `<row r="${i + 1}">${r.map((v, c) => cell(v, i + 1, c, i === 0 || i === 3 ? 1 : 0)).join('')}</row>`).join('')}</sheetData></worksheet>`;
+  };
+  const files = [
+    ['[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
+    ['_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s, i) => `<sheet name="${X(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+    ...sheets.map((s, i) => ['xl/worksheets/sheet' + (i + 1) + '.xml', sheetXml(s)])
+  ];
+  return zipStore(files);
+}
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipStore(files) {
+  const enc = new TextEncoder(), parts = [], central = [];
+  let off = 0;
+  const u16 = v => [v & 255, (v >>> 8) & 255], u32 = v => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+  for (const [name, text] of files) {
+    const nm = enc.encode(name), data = enc.encode(text), crc = crc32(data);
+    const common = [...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(nm.length), ...u16(0)];
+    const local = new Uint8Array([...u32(0x04034b50), ...common, ...nm]);
+    central.push(new Uint8Array([...u32(0x02014b50), ...u16(20), ...common, ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(off), ...nm]));
+    parts.push(local, data);
+    off += local.length + data.length;
+  }
+  const cdSize = central.reduce((s, c) => s + c.length, 0);
+  const end = new Uint8Array([...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(files.length), ...u16(files.length), ...u32(cdSize), ...u32(off), ...u16(0)]);
+  return new Blob([...parts, ...central, end]);
 }
 function vRow(r, two) {
   const main = r.qty ? `${qty(r.qty, r.unit)}` : exact(r.amount);
@@ -409,7 +863,7 @@ function nRow(n, opts = {}) {
     const js = `openLed(${ja(n.name)})`;
     return `<div ${tapAttrs(js)}><span class="name"><b>${esc(n.name)}</b>${n.count ? `<span class="small muted">${n.count.toLocaleString('en-IN')} ${n.count === 1 ? 'entry' : 'entries'} in the app</span>` : ''}${t}</span><span class="amt">${exact(n.amount)}</span></div>`;
   }
-  const js = n.kind === 'ledger' ? `openLed(${ja(n.name)})` : n.kind === 'group' ? `openV("grp", ${ja({name: n.name})})` : n.kind === 'item' ? `openItem(${ja(n.name)})` : opts.click ? opts.click(n) : '';
+  const js = n.drill ? `fig(${ja(n.drill)})` : n.kind === 'ledger' && n.from ? `openV("led", ${ja({name: n.name, from: n.from, to: n.to})})` : n.kind === 'stockval' ? `fig(${ja('stockat|' + n.to)})` : n.kind === 'pl' ? `openV("stmt", ${ja({kind: 'pl', from: n.from, to: n.to})})` : n.kind === 'ledger' ? `openLed(${ja(n.name)})` : n.kind === 'group' ? `openV("grp", ${ja({name: n.name})})` : n.kind === 'item' ? `openItem(${ja(n.name)})` : opts.click ? opts.click(n) : '';
   const amt = opts.drcr ? drcr(n.amount) : n.kind === 'item' && opts.qtyOnly ? qty(n.qty, n.unit) : exact(n.amount);
   const sub = [n.group ? esc(n.group) : '', n.kind === 'item' && n.qty ? qty(n.qty, n.unit) : '', n.count ? n.count.toLocaleString('en-IN') + (n.count === 1 ? ' entry' : ' entries') : ''].filter(Boolean).join(' · ');
   return `<div ${js ? tapAttrs(js) : ''}><span class="name"><b>${esc(n.name || '(no name)')}</b>${sub ? `<span class="small muted">${sub}</span>` : ''}</span><span class="amt">${amt}</span></div>`;
@@ -428,7 +882,7 @@ function periodChips(p, withToday) {
 }
 
 function exploreView(t) {
-  const f = {fig: figV, vch: vchV, led: ledV, grp: grpV, item: itemV, items: itemsV, db: dbV, reg: regV, find: findV, auditArea: auditAreaV, auditFind: auditFindV, msme: msmeV}[t.v];
+  const f = {centres: centresV, targets: targetsV, activity: activityV, orders: ordersV, age: ageV, godowns: godownsV, batches: batchesV, related: relatedV, group: groupV, confirm: confirmV, forecast: forecastV, stmt: stmtV, fig: figV, vch: vchV, led: ledV, grp: grpV, item: itemV, items: itemsV, db: dbV, reg: regV, find: findV, auditArea: auditAreaV, auditFind: auditFindV, msme: msmeV}[t.v];
   return f ? f(t.p) : xhead('Not found');
 }
 
@@ -449,6 +903,93 @@ function figV(p) {
     ${notesHtml(d.notes)}
   </div>`;
 }
+// ---- balance confirmation letters (confirm.go) ----
+function confirmV(p) {
+  const d = S.dash, t = d.today_iso, eve = addDays(d.year_from_iso, -1);
+  if (!p.date) p.date = t;
+  const link = all => '/api/books/confirm?' + new URLSearchParams({company: S.company, all, date: p.date}).toString();
+  return xhead('Balance confirmations', 'For your auditor: each party signs and returns') + `<div class="wrap">
+    <section><div class="chips"><button class="chip" aria-pressed="${p.date === t}" onclick="setP({date:'${t}'})">Today</button><button class="chip" aria-pressed="${p.date === eve}" onclick="setP({date:'${eve}'})">31 March (year end)</button></div>
+      <div class="daterow"><label class="field">As on<input type="date" value="${esc(p.date)}" min="${addDays(d.history_from_iso, -1)}" max="${t}" onchange="setP({date:this.value})"></label></div></section>
+    <section class="card"><p class="small">One letter a page for every party with a balance on ${dmy(p.date)}: the balance as in your books, and a place for them to agree or write theirs. For one party with its statement, use the button on its page in Payments.</p>
+      <div class="btnrow"><a class="btn" id="confirmCust" href="${esc(link('customers'))}" download>Letters for customers</a><a class="btn sec" id="confirmSupp" href="${esc(link('suppliers'))}" download>Letters for suppliers</a></div></section></div>`;
+}
+
+// ---- cash for the next 13 weeks (forecast.go) ----
+function forecastV(p) {
+  const lim = (S.prefs.bank && S.prefs.bank.limit) || 0;
+  const c = bk({what: 'forecast', overdue: p.overdue ? '1' : '0', limit: String(lim)}), f = c.data;
+  if (!f) return xhead('Cash for the next 90 days') + `<div class="wrap">${waitHtml(c)}</div>`;
+  const wk = w => { const a = dmy(w.from), z = dmy(w.to); return a.replace(/ \d{4}$/, '') + ' – ' + z.replace(/ \d{4}$/, ''); };
+  const open = S.fcOpen || {};
+  const bill = b => `<div ${b.vkey ? tapAttrs(`openVch(${ja(b.vkey)})`) : ''}><span class="name"><b>${esc(b.party)}</b><span class="small muted">${esc(b.name)} · due ${payDate(b.due)}</span></span><span class="amt">${exact(b.amount)}</span></div>`;
+  const week = (w, i) => `<div ${tapAttrs(`S.fcOpen=Object.assign(S.fcOpen||{}, {${i}: !${!!open[i]}});render()`)} style="flex-wrap:wrap"><span class="name"><b>${wk(w)}</b><span class="small muted">in ${short(w.in)} · out ${short(w.out_bills + w.out_regular)}</span></span><span class="amt" style="color:${w.short ? 'var(--red)' : 'inherit'}">${exact(w.end)}</span>
+    ${open[i] ? `<div style="flex-basis:100%"><div class="list">${w.ins.map(bill).join('')}${w.outs.map(b => bill(Object.assign({}, b, {amount: -b.amount}))).join('')}${w.regs.map(r => `<div><span class="name"><b>${esc(r.label)}</b><span class="small muted">usual monthly payment</span></span><span class="amt">${exact(-r.amount)}</span></div>`).join('')}${!w.ins.length && !w.outs.length && !w.regs.length ? '<div><span class="muted">Nothing due this week.</span></div>' : ''}</div></div>` : ''}</div>`;
+  const shortW = f.first_short ? f.weeks[f.first_short - 1] : null;
+  return xhead('Cash for the next 90 days', 'From bills due and usual monthly payments') + `<div class="wrap">
+    <section><div class="tiles">${tile('Cash and bank today', short(f.start), f.start_tally != null && Math.abs(f.start - f.start_tally) < 1 ? '✓ agrees with Tally' : 'from the entries')}${tile('Lowest in 13 weeks', short(f.lowest), 'week of ' + dmy(f.weeks[f.lowest_week - 1].from), f.lowest < -f.limit ? 't-red' : '')}</div></section>
+    ${shortW ? `<section><div class="note bad">${svg('alert', 22)}<p><b>Money runs short in the week of ${dmy(shortW.from)}</b>: ${exact(shortW.end)}${f.limit ? ' against an overdraft limit of ' + exact(f.limit) : ''}. Collect overdue bills or move supplier payments.</p></div></section>` : `<section><div class="note">${svg('ok', 22)}<p>Enough money every week, on these figures.</p></div></section>`}
+    ${f.overdue_n ? `<section><div class="chips"><button class="chip" aria-pressed="${!p.overdue}" onclick="setP({overdue:false})">Overdue bills not counted</button><button class="chip" aria-pressed="${!!p.overdue}" onclick="setP({overdue:true})">Count ${short(f.overdue)} overdue as coming in week 1</button></div><p class="small muted">${f.overdue_n} customer bills are already late (${exact(f.overdue)}). They are left out unless you count them.</p></section>` : ''}
+    <section><h2>Week by week <span class="small muted">(balance at the end of each week; tap to see what is in it)</span></h2><div class="list">${f.weeks.map(week).join('')}</div></section>
+    ${f.regular.length ? `<section><h2>Usual monthly payments</h2><div class="list">${f.regular.map(r => `<div ${r.ledger ? tapAttrs(`openV("led", ${ja({name: r.ledger, from: r.from, to: r.to})})`) : ''}><span class="name"><b>${esc(r.label)}</b><span class="small muted">usually around the ${r.day}${[, 'st', 'nd', 'rd'][r.day % 10 > 3 || [11, 12, 13].includes(r.day) ? 0 : r.day % 10] || 'th'}</span></span><span class="amt">${exact(r.monthly)}</span></div>`).join('')}</div></section>` : ''}
+    ${notesHtml(f.notes)}</div>`;
+}
+
+// ---- statements (statements.go): whole months, every line opens what it adds up ----
+const monthEnd = (iso, t) => { const e = addDays(addMonths(iso.slice(0, 8) + '01', 1), -1); return e > t ? t : e; };
+function stmtChips(p) {
+  const d = S.dash, t = d.today_iso, y = d.year_from_iso, h = d.history_from_iso, ms = t.slice(0, 8) + '01';
+  if (p.kind === 'bs' || p.kind === 'tb') {
+    const list = [['Today', t], ['End of last month', addDays(ms, -1)], ['31 March (year start)', addDays(y, -1)]].filter(([, a]) => a >= addDays(h, -1));
+    return `<section class="noprint"><div class="chips">${list.map(([l, a]) => `<button class="chip" aria-pressed="${p.to === a}" onclick="setP({to:'${a}'})">${l}</button>`).join('')}</div>
+      <div class="daterow"><label class="field">End of the month<input type="month" value="${esc((p.to || '').slice(0, 7))}" min="${addDays(h, -1).slice(0, 7)}" max="${t.slice(0, 7)}" onchange="if(this.value)setP({to: monthEnd(this.value + '-01', '${t}')})"></label></div></section>`;
+  }
+  const ly = addMonths(y, -12);
+  const list = [['This month', ms, t], ['Last month', addMonths(ms, -1), addDays(ms, -1)], ['Last 3 months', addMonths(ms, -2), t], ['This year', y, t]];
+  if (ly >= h) list.push(['Last year', ly, addDays(y, -1)]);
+  return `<section class="noprint"><div class="chips">${list.map(([l, f, z]) => `<button class="chip" aria-pressed="${p.from === f && p.to === z}" onclick="setP({from:'${f}',to:'${z}'})">${l}</button>`).join('')}</div>
+    <div class="daterow"><label class="field">From month<input type="month" value="${esc((p.from || '').slice(0, 7))}" min="${h.slice(0, 7)}" max="${t.slice(0, 7)}" onchange="if(this.value)setP({from: this.value + '-01'})"></label><label class="field">To month<input type="month" value="${esc((p.to || '').slice(0, 7))}" min="${h.slice(0, 7)}" max="${t.slice(0, 7)}" onchange="if(this.value)setP({to: monthEnd(this.value + '-01', '${t}')})"></label></div></section>`;
+}
+function stmtTally(l, kind) {
+  if (l.tally == null) return '';
+  const ours = l.amount, ok = Math.abs(ours - l.tally) < 1;
+  return ok ? `<span class="small" style="color:var(--good);font-weight:700">✓ Tally: ${exact(l.tally)}${l.note && kind === 'tb' ? ' · ' + esc(l.note) : ''}</span>` : `<span class="small" style="color:var(--red);font-weight:700">✗ Tally: ${exact(l.tally)} · difference ${exact(ours - l.tally)}</span>`;
+}
+function stmtLine(l, kind, strong) {
+  const js = l.fig ? `fig(${ja(l.fig)})` : l.led ? `openV("led", ${ja({name: l.led, from: l.from, to: l.to})})` : '';
+  const amt = kind === 'tb' ? [l.dr ? exact(l.dr) + ' Dr' : '', l.cr ? exact(l.cr) + ' Cr' : ''].filter(Boolean).join('<br>') || exact(0) : exact(l.amount);
+  const subs = [l.pct != null ? `${l.pct.toFixed(1)}% of sales` : '', l.prev != null ? `before: ${exact(l.prev)}` : '', l.note && kind !== 'tb' ? esc(l.note) : ''].filter(Boolean).join(' · ');
+  return `<div ${js ? tapAttrs(js) : ''}><span class="name">${strong ? `<b style="font-size:1.1rem">${esc(l.label)}</b>` : `<b>${esc(l.label)}</b>`}${subs ? `<span class="small muted">${subs}</span>` : ''}${stmtTally(l, kind)}</span><span class="amt" style="text-align:right${strong ? ';font-size:1.15rem' : ''}">${amt}</span></div>`;
+}
+// a figure short enough for a narrow column: 35k, 2.2L, 1.1Cr
+function compact(n) {
+  const a = Math.abs(n), sg = n < 0 ? '−' : '';
+  if (a < 1000) return sg + Math.round(a);
+  if (a < 1e5) return sg + Math.round(a / 1000) + 'k';
+  if (a < 1e7) return sg + (a / 1e5).toFixed(a < 1e6 ? 1 : 0) + 'L';
+  return sg + (a / 1e7).toFixed(1) + 'Cr';
+}
+function monthBars(ms, kind) {
+  if (!ms || ms.length < 2) return '';
+  const max = Math.max(1, ...ms.map(m => Math.max(m.sales, m.expenses)));
+  const prof = m => kind === 'pl' && m.net != null ? `<span style="color:${m.net < 0 ? 'var(--red)' : 'var(--good)'};font-weight:700">${compact(m.net)}</span>` : '';
+  return `<section><h2>Month by month</h2><div class="card"><div class="mbars" style="grid-template-columns:repeat(${ms.length},minmax(0,1fr))">${ms.map(m => `<button class="mbar" aria-label="${esc(m.label + ': sales ' + short(m.sales) + ', expenses ' + short(m.expenses))}" onclick="setP({from:'${m.from}',to:'${m.to}'})"><div class="pair"><i class="s" style="height:${Math.round(m.sales / max * 100)}px"></i><i class="e" style="height:${Math.round(m.expenses / max * 100)}px"></i></div><span>${esc(m.label)}</span>${prof(m)}</button>`).join('')}</div>
+    <div class="legend"><span><i style="background:var(--green)"></i>Sales</span><span><i style="background:var(--bar)"></i>${kind === 'pl' ? 'Expenses (not purchases)' : 'Expenses'}</span>${kind === 'pl' ? '<span>Below: net profit (k = thousand, L = lakh)</span>' : ''}</div><p class="tiny muted">Tap a month to see it alone.</p></div></section>`;
+}
+function stmtV(p) {
+  const d0 = S.dash, t = d0.today_iso;
+  const isAt = p.kind === 'bs' || p.kind === 'tb';
+  if (isAt && !p.to) p.to = t;
+  if (!isAt && !p.from) Object.assign(p, {from: d0.year_from_iso, to: t});
+  const title = {pl: 'Profit and Loss', bs: 'Balance Sheet', tb: 'Trial Balance', cf: 'Cash flow', exp: 'Expenses'}[p.kind] || 'Statement';
+  const c = bk({what: 'stmt', kind: p.kind, from: isAt ? '' : p.from, to: p.to}), d = c.data;
+  if (!d) return xhead(title) + `<div class="wrap">${stmtChips(p)}${waitHtml(c)}</div>`;
+  const res = d.result ? `<section class="card"><span class="small muted">${esc(d.result.label)}</span><div class="amtbig" style="font-size:1.8rem;color:${p.kind === 'pl' && d.result.amount < 0 ? 'var(--red)' : 'inherit'}">${exact(d.result.amount)}</div>${d.result.pct != null ? `<span class="small muted">${d.result.pct.toFixed(1)}% of sales</span>` : ''}</section>` : '';
+  const incomplete = d.complete ? '' : `<section><div class="note">${svg('alert', 22)}<p>Some of Tally's figures for these dates were not read, so this statement is not complete. See the notes below.</p></div></section>`;
+  const secs = d.sections.map(s => `<section><h2>${esc(s.title)}</h2><div class="list">${s.lines.map(l => stmtLine(l, d.kind)).join('')}${s.total ? stmtLine(s.total, d.kind, true) : ''}${!s.lines.length && !s.total ? '<div><span class="muted">None.</span></div>' : ''}</div></section>`).join('');
+  return xhead(d.title, d.sub) + `<div class="wrap">${stmtChips(p)}${incomplete}${res}${secs}${monthBars(d.months, d.kind)}${tiesHtml(d.ties)}${notesHtml(d.notes)}
+    <section class="noprint"><button class="btn sec" onclick="window.print()">Print</button></section></div>`;
+}
 function listWithSearch(key, rows, fn, placeholder) {
   const t = topV(), q = ((t.p.q || '') + '').trim().toLowerCase();
   const list = q ? rows.filter(r => (r.name || '').toLowerCase().includes(q)) : rows;
@@ -461,7 +1002,8 @@ function vchV(p) {
   const c = bk({what: 'voucher', id: p.id}), v = c.data;
   if (!v) return xhead('Opening the entry') + `<div class="wrap">${waitHtml(c)}</div>`;
   const dr = v.entries.reduce((s, e) => s + (e.dr || 0), 0), cr = v.entries.reduce((s, e) => s + (e.cr || 0), 0);
-  return xhead(`${v.type} ${v.no}`.trim(), dmy(v.date)) + `<div class="wrap">
+  const copy = !CLOUD && !SNAP && (v.base === 'sales' || v.base === 'credit note' || v.base === 'debit note') && v.party ? `<section class="noprint"><div class="btnrow"><a class="btn sec" id="billPdf" href="/api/books/billpdf?${new URLSearchParams({company: S.company, id: v.id})}">Save a copy as PDF</a><button class="btn sec" id="billMail" onclick='billMail(${ja(v.id)})'>Email ${esc(v.party)} a copy</button></div></section>` : '';
+  return xhead(`${v.type} ${v.no}`.trim(), dmy(v.date)) + `<div class="wrap">${copy}
     ${v.skip ? `<section><div class="note">${svg('alert', 22)}<p><b>Left out of the app's figures:</b> ${esc(v.skip)}.</p></div></section>` : ''}
     <section class="card">
       ${v.party ? `<div><span class="small muted">Party</span><br><button class="linkname" style="font-weight:800;font-size:1.15rem" onclick='openLed(${ja(v.party)})'>${esc(v.party)}</button></div>` : ''}
@@ -500,6 +1042,7 @@ function ledV(p) {
       <div><span class="name"><b>Opening balance</b><span class="small muted">${dmy(L.from)}</span></span><span class="amt">${drcr(L.opening)}</span></div>
       ${paged('rows', L.rows, row)}
       <div><span class="name"><b>Closing balance</b><span class="small muted">${dmy(L.to)}</span></span><span class="amt">${drcr(L.closing)}</span></div></div></section>
+    ${(L.years || []).length > 1 ? `<section id="ledYears"><h2>Year by year</h2><div class="list">${L.years.map(y => `<div ${tapAttrs(`setP(${ja({from: y.from, to: y.to})})`)}><span class="name"><b>${esc(y.label)}</b><span class="small muted">opening ${drcr(y.opening)} · debits ${exact(y.dr)} · credits ${exact(y.cr)}</span>${y.tally != null ? (Math.abs(y.tally - y.closing) < 1 ? `<span class="small" style="color:var(--good);font-weight:700">✓ Tally: ${drcr(y.tally)}</span>` : `<span class="small" style="color:var(--red);font-weight:700">✗ Tally: ${drcr(y.tally)}</span>`) : ''}</span><span class="amt">${drcr(y.closing)}</span></div>`).join('')}<div ${tapAttrs(`setP(${ja({from: L.years[0].from, to: L.years[L.years.length - 1].to})})`)}><span class="name"><b>Both years together</b><span class="small muted">every entry from ${dmy(L.years[0].from)}</span></span><span class="amt"></span></div></div><p class="tiny muted">Closing balance of each year. Tap a year to see its entries.</p></section>` : ''}
     ${L.months.length > 1 ? `<section><h2>By month</h2><div class="list">${L.months.map(m => `<div ${tapAttrs(`setP(${ja({from: m.from, to: m.to})})`)}><span class="name"><b>${esc(m.name)}</b><span class="small muted">${m.count} entries</span></span><span class="amt">${drcr(m.amount)}</span></div>`).join('')}</div><p class="tiny muted">Net movement in the month (Dr or Cr). Tap a month to see its entries.</p></section>` : ''}
     ${notesHtml(L.notes)}
   </div>`;
@@ -626,6 +1169,20 @@ function booksView() {
       ${card('Bank book', 'Bank ' + short(h.bank) + (h.bank_od ? ' · OD ' + short(h.bank_od) : ''), `fig("bal|bank")`)}
       ${h.bank_od ? card('Overdraft / cash credit', 'Used ' + short(h.bank_od), `fig("bal|bankod")`) : ''}
     </div></section>
+    <section><h2>Statements</h2><div class="bookgrid">
+      ${card('Profit and Loss', 'Sales, costs and profit, any months', `openV("stmt", {kind: "pl"})`)}
+      ${card('Balance Sheet', 'What the business owns and owes', `openV("stmt", {kind: "bs"})`)}
+      ${card('Trial Balance', 'Every ledger balance, Dr and Cr', `openV("stmt", {kind: "tb"})`)}
+      ${card('Cash flow', 'Where cash and bank money came from and went', `openV("stmt", {kind: "cf"})`)}
+      ${card('Expenses', 'Every expense, against the months before', `openV("stmt", {kind: "exp"})`)}
+      ${CLOUD ? '' : card('Balance confirmations', 'Letters for customers or suppliers to sign', `openV("confirm", {})`)}
+    </div></section>
+    <section><h2>Sales and planning</h2><div class="bookgrid">
+      ${card('Targets and budgets', 'Sales against target, spending against budget, this month', `openV("targets", {})`)}
+      ${card('Sales by state', 'Where your sales go, this year', `fig(${ja('salesbyall|state|' + S.dash.year_from_iso + '|' + S.dash.today_iso)})`)}
+      ${card('Sales by salesman', 'From the cost centre on each sales bill', `fig(${ja('salesbyall|salesman|' + S.dash.year_from_iso + '|' + S.dash.today_iso)})`)}
+      ${card('Cost centres', 'Income and expenses of each branch, salesman or project', `openV("centres", {})`)}
+    </div></section>
     <section><h2>Entries</h2><div class="bookgrid">
       ${card('Day Book', 'Every entry, day by day', `openV("db", {})`)}
       ${card('Sales register', 'Bills, by party, item or month', `openV("reg", {type: "sales"})`)}
@@ -672,7 +1229,7 @@ async function sbBearer() {
   if (CS.sess && Date.now() < CS.sess.exp) return CS.sess.access;
   const saved = csSaved();
   if (!saved || !saved.refresh) throw new Error('signin');
-  try { await sbAuth('refresh_token', {refresh_token: saved.refresh}); } catch (e) { csKeep(null); throw new Error('signin'); }
+  try { await sbAuth('refresh_token', {refresh_token: saved.refresh}); } catch (e) { if (e instanceof TypeError) throw e; csKeep(null); throw new Error('signin'); } // no internet: keep the sign-in
   return CS.sess.access;
 }
 async function sbGet(path) {
@@ -698,53 +1255,196 @@ function wasmReady() {
   });
   return wasmP;
 }
+// ---- the home view as a phone app: an offline copy, a PIN lock, new-figures notices, devices ----
+const idb = () => new Promise((res, rej) => { const r = indexedDB.open('dw_home', 1); r.onupgradeneeded = () => r.result.createObjectStore('copies'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+async function idbPut(k, v) { const db = await idb(); return new Promise((res, rej) => { const t = db.transaction('copies', 'readwrite'); t.objectStore('copies').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
+async function idbGet(k) { const db = await idb(); return new Promise((res, rej) => { const t = db.transaction('copies'); const r = t.objectStore('copies').get(k); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function idbClear() { try { const db = await idb(); await new Promise(res => { const t = db.transaction('copies', 'readwrite'); t.objectStore('copies').clear(); t.oncomplete = res; t.onerror = res; }); } catch (e) {} }
+const PIN = {key: null, locked: false, hiddenAt: 0, tries: 0};
+function pinSaved() { try { return JSON.parse(localStorage.getItem('dw_pin') || 'null'); } catch (e) { return null; } }
+const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u))), unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function pinKey(pin, salt) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits', 'deriveKey']);
+  const bits = await crypto.subtle.deriveBits({name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256'}, base, 512);
+  const all = new Uint8Array(bits);
+  return {check: b64(all.slice(32)), key: await crypto.subtle.importKey('raw', all.slice(0, 32), 'AES-GCM', false, ['encrypt', 'decrypt'])};
+}
+async function sealText(s) {
+  if (!pinSaved()) return {plain: s};
+  if (!PIN.key) return null;
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  return {iv: b64(iv), data: await crypto.subtle.encrypt({name: 'AES-GCM', iv}, PIN.key, new TextEncoder().encode(s))};
+}
+async function openText(x) {
+  if (!x) return null;
+  if (x.plain != null) return x.plain;
+  if (!PIN.key) return null;
+  return new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64(x.iv)}, PIN.key, x.data));
+}
+// the last figures opened, kept on this phone for when there is no internet (locked with the PIN when one is set)
+async function keepOffline(company, root, taken, dashText, booksText) {
+  try { await idbPut('c:' + company, {company, root, taken, dash: await sealText(dashText), books: booksText == null ? null : await sealText(booksText)}); await idbPut('last', company); } catch (e) {}
+}
+async function openOffline(company) {
+  const k = company || await idbGet('last').catch(() => null);
+  const x = k && await idbGet('c:' + k).catch(() => null);
+  if (!x) return false;
+  const dashText = await openText(x.dash).catch(() => null);
+  if (!dashText) return false;
+  const pack = JSON.parse(dashText);
+  S.dash = pack.dashboard; S.prefs = Object.assign({}, pack.prefs || {}, {text_size: (csSaved() || {}).text_size || 'large', lang: (csSaved() || {}).lang || 'en'});
+  S.company = x.company; S.cloudTaken = x.taken; S.bk = {}; S.stack = []; S.cloudView = ''; S.offline = true;
+  S.companies = [{name: x.company}];
+  applyPrefs(); render();
+  CS.booksReady = (async () => {
+    if (S.dash.staff) throw new Error('Staff see what customers owe, the stock and orders. The entries behind them are on the office computer.');
+    const bt = await openText(x.books);
+    if (!bt) throw new Error('The entries are not kept on this phone. Open again with the internet on.');
+    await wasmReady();
+    const err = dwOpenBooks(bt); if (err) throw new Error(err);
+  })();
+  CS.booksReady.then(() => { S.bk = {}; render(); }).catch(e => { S.cloudErrBooks = e.message; S.bk = {}; render(); });
+  return true;
+}
+function lockView() {
+  const keys = [1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'];
+  const dots = (S.pinTyped || '').replace(/./g, '●') || '&nbsp;';
+  return `<header class="top"><div class="wrap"><h1>Dheer Works</h1><div class="sub"><span>Type your PIN</span></div></div></header><div class="wrap"><section class="card" style="max-width:360px;align-items:center;text-align:center">
+    <div style="font-size:2rem;letter-spacing:.4em;min-height:2.6rem" id="pinDots">${dots}</div>
+    ${S.pinErr ? `<p style="color:var(--red);font-weight:700">${esc(S.pinErr)}</p>` : ''}
+    <div style="display:grid;grid-template-columns:repeat(3,72px);gap:12px">${keys.map(k => k === '' ? '<span></span>' : `<button class="btn sec" style="min-height:64px;font-size:1.5rem" data-pin="${k}" onclick="pinKeyPress('${k}')">${k}</button>`).join('')}</div>
+    <button class="linkbtn" onclick="pinForgot()">Forgot the PIN? Sign in again</button></section></div>`;
+}
+async function pinKeyPress(k) {
+  S.pinTyped = S.pinTyped || '';
+  if (k === '⌫') S.pinTyped = S.pinTyped.slice(0, -1); else if (S.pinTyped.length < 6) S.pinTyped += k;
+  S.pinErr = ''; render();
+  const ps = pinSaved();
+  if (!ps || S.pinTyped.length < ps.len) return;
+  const r = await pinKey(S.pinTyped, unb64(ps.salt));
+  if (r.check === ps.check) { PIN.key = r.key; PIN.locked = false; PIN.tries = 0; S.pinTyped = ''; if (!S.dash) await cloudBootOpen(); else render(); return; }
+  PIN.tries++; S.pinTyped = '';
+  if (PIN.tries >= 5) { await pinForgot(); S.cloudErr = 'The PIN was wrong 5 times, so the figures on this phone were cleared. Sign in again.'; return render(); }
+  S.pinErr = 'Wrong PIN. ' + (5 - PIN.tries) + ' tries left.'; render();
+}
+async function pinForgot() { localStorage.removeItem('dw_pin'); PIN.key = null; PIN.locked = false; await idbClear(); cloudSignOut(); }
+async function pinSet() {
+  const a = $('pinNew').value.trim(), b = $('pinAgain').value.trim();
+  if (!/^\d{4,6}$/.test(a)) return toast('The PIN is 4 to 6 digits');
+  if (a !== b) return toast('The two PINs are not the same');
+  const salt = crypto.getRandomValues(new Uint8Array(16)), r = await pinKey(a, salt);
+  localStorage.setItem('dw_pin', JSON.stringify({salt: b64(salt), check: r.check, len: a.length}));
+  PIN.key = r.key; await idbClear(); S.pinEdit = false; toast('PIN set. The app locks when you leave it for 2 minutes.');
+  if (S.company) cloudOpen(S.company); else render();
+}
+async function pinOff() { localStorage.removeItem('dw_pin'); PIN.key = null; await idbClear(); toast('PIN taken off'); render(); }
+document.addEventListener('visibilitychange', () => {
+  if (!CLOUD || !pinSaved()) return;
+  if (document.hidden) PIN.hiddenAt = Date.now();
+  else if (PIN.hiddenAt && Date.now() - PIN.hiddenAt > 120000) { PIN.locked = true; PIN.key = null; render(); }
+});
+// new figures from the office, while the home view is open
+async function notifyCheck() {
+  if (!CLOUD || !S.company || S.offline || localStorage.getItem('dw_notify') !== '1') return;
+  try {
+    const ir = await sbGet((CS.root || csSaved().uid) + '/index.json'); if (!ir) return;
+    const c = ((await ir.json()).companies || []).find(x => x.name === S.company);
+    if (c && S.cloudTaken && c.taken_at > S.cloudTaken && c.taken_at !== S.notified) {
+      S.notified = c.taken_at;
+      const body = S.company + ': figures sent ' + new Date(c.taken_at).toLocaleString('en-IN', {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'});
+      if ('Notification' in window && Notification.permission === 'granted') {
+        const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+        if (reg) reg.showNotification('New figures from the office', {body, icon: 'icon-192.png', tag: 'dw-new'}); else new Notification('New figures from the office', {body});
+      }
+      S.newFigures = true; render();
+    }
+  } catch (e) {}
+}
+setInterval(notifyCheck, 10 * 60 * 1000);
+async function notifyOn() {
+  if (!('Notification' in window)) return toast('This browser cannot show notices');
+  const p = await Notification.requestPermission();
+  if (p !== 'granted') return toast('Notices are blocked in the browser settings');
+  localStorage.setItem('dw_notify', '1'); toast('On. While the home view is open, it tells you when new figures arrive.'); render();
+}
+// this phone or computer, so the office can see every device that opened the home view
+function deviceId() { let d = localStorage.getItem('dw_device'); if (!d) { d = b64(crypto.getRandomValues(new Uint8Array(12))).replace(/[^A-Za-z0-9]/g, ''); localStorage.setItem('dw_device', d); } return d; }
+function deviceLabel() {
+  const u = navigator.userAgent;
+  const os = /Android/.test(u) ? 'Android' : /iPhone|iPad/.test(u) ? 'iPhone or iPad' : /Mac OS X/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : /Linux/.test(u) ? 'Linux' : 'a device';
+  const br = /Edg\//.test(u) ? 'Edge' : /Chrome\//.test(u) ? 'Chrome' : /Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : 'a browser';
+  return br + ' on ' + os;
+}
+async function deviceSeen() {
+  try {
+    const bearer = await sbBearer(), uid = csSaved().uid;
+    await fetch(CLOUD.url + '/rest/v1/devices?on_conflict=user_id,device', {method: 'POST', headers: {apikey: CLOUD.key, Authorization: 'Bearer ' + bearer, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal'},
+      body: JSON.stringify({user_id: uid, device: deviceId(), label: deviceLabel(), last_seen: new Date().toISOString()})});
+  } catch (e) {}
+}
 function cloudWhen() {
   const t = S.cloudTaken ? new Date(S.cloudTaken) : null;
   return t ? t.toLocaleString('en-IN', {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'}) : '';
 }
 async function cloudBoot() {
   S.status = {ok: true, version: CLOUD.version};
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   const saved = csSaved();
   if (!saved) { S.cloudView = 'signin'; return render(); }
-  await cloudOpen(localStorageGet('company'));
+  if (pinSaved() && !PIN.key) { PIN.locked = true; return render(); }
+  await cloudBootOpen();
 }
+async function cloudBootOpen() { await cloudOpen(localStorageGet('company')); }
 async function cloudSignIn() {
   const email = $('hvEmail').value.trim(), pw = $('hvPass').value;
   S.cloudErr = ''; $('hvGo').disabled = true; $('hvGo').textContent = 'Signing in…';
-  try { await sbAuth('password', {email, password: pw}); await cloudOpen(); }
+  try { await sbAuth('password', {email, password: pw}); deviceSeen(); await cloudOpen(); }
   catch (e) { S.cloudErr = e.message; S.cloudView = 'signin'; render(); }
 }
-function cloudSignOut() { csKeep(null); CS.sess = null; S.dash = null; S.cloudView = 'signin'; S.stack = []; render(); }
+function cloudSignOut() { csKeep(null); CS.sess = null; S.dash = null; S.cloudView = 'signin'; S.stack = []; idbClear(); render(); }
 async function cloudOpen(company) {
   S.cloudView = 'loading'; S.cloudErr = ''; render();
   try {
-    await sbBearer();
+    const bearer = await sbBearer();
     const uid = csSaved().uid;
-    const ir = await sbGet(uid + '/index.json');
+    let root = uid, ir = await sbGet(uid + '/index.json');
+    if (!ir) { // a staff member: the owner's copy for staff
+      const mr = await fetch(CLOUD.url + '/rest/v1/members?select=owner', {headers: {apikey: CLOUD.key, Authorization: 'Bearer ' + bearer}, cache: 'no-store'});
+      const rows = mr.ok ? await mr.json() : [];
+      const mine = rows.find(x => x.owner && x.owner !== uid);
+      if (mine) { root = mine.owner + '/staff'; ir = await sbGet(root + '/index.json'); }
+    }
+    CS.root = root;
     if (!ir) { S.cloudView = 'empty'; return render(); }
     CS.idx = await ir.json();
     const list = (CS.idx.companies || []).slice().sort((a, b) => b.taken_at.localeCompare(a.taken_at));
     if (!list.length) { S.cloudView = 'empty'; return render(); }
     const c = list.find(x => x.name === company) || list[0];
     S.companies = list.map(x => ({name: x.name}));
-    const dr = await sbGet(uid + '/' + c.id + '.dash.json.gz');
+    const dr = await sbGet(root + '/' + c.id + '.dash.json.gz');
     if (!dr) { S.cloudView = 'empty'; return render(); }
     const pack = JSON.parse(await gunzipText(dr));
-    S.dash = pack.dashboard; S.prefs = Object.assign({}, pack.prefs || {}, {text_size: (csSaved() || {}).text_size || (pack.prefs || {}).text_size});
-    S.company = c.name; S.cloudTaken = pack.head.taken_at; S.bk = {}; S.stack = []; S.cloudView = '';
+    const dashText = JSON.stringify(pack);
+    S.dash = pack.dashboard; S.prefs = Object.assign({}, pack.prefs || {}, {text_size: (csSaved() || {}).text_size || (pack.prefs || {}).text_size, lang: (csSaved() || {}).lang || (pack.prefs || {}).lang || 'en'});
+    S.company = c.name; S.cloudTaken = pack.head.taken_at; S.bk = {}; S.stack = []; S.cloudView = ''; S.offline = false; S.newFigures = false;
+    keepOffline(c.name, root, pack.head.taken_at, dashText, null);
     localStorageSet('company', c.name); applyPrefs(); render();
     CS.booksDone = false;
     CS.booksReady = (async () => {       // the books, for opening figures: in the background
+      if (S.dash.staff) throw new Error('Staff see what customers owe, the stock and orders. The entries behind them are on the office computer.');
       await wasmReady();
-      const br = await sbGet(uid + '/' + c.id + '.books.json.gz');
+      const br = await sbGet(root + '/' + c.id + '.books.json.gz');
       if (!br) throw new Error('The books are not there yet. Send again from the office computer.');
-      const err = dwOpenBooks(await gunzipText(br));
+      const booksText = await gunzipText(br);
+      const err = dwOpenBooks(booksText);
       if (err) throw new Error(err);
       CS.booksDone = true;
+      keepOffline(c.name, root, pack.head.taken_at, dashText, booksText);
     })();
     CS.booksReady.then(() => { S.bk = {}; render(); }).catch(e => { S.cloudErrBooks = e.message; S.bk = {}; render(); });
   } catch (e) {
     if (e.message === 'signin') { S.cloudView = 'signin'; S.cloudErr = 'Please sign in again.'; }
+    else if (e instanceof TypeError && await openOffline(company)) return; // no internet: the copy kept on this phone
     else { S.cloudView = 'error'; S.cloudErr = String(e.message || e); }
     render();
   }
@@ -787,7 +1487,32 @@ function cloudView() {
     <label class="field">Password<input type="password" id="hvPass" autocomplete="current-password" onkeydown="if(event.key==='Enter')cloudSignIn()"></label>
     ${S.cloudErr ? `<div class="note bad">${svg('alert', 22)}<p>${esc(S.cloudErr)}</p></div>` : ''}
     <button class="btn" id="hvGo" onclick="cloudSignIn()">Sign in</button>
-    <p class="small muted">Use the email and password set on the office computer, in Dheer Works › More › See it from home.</p></section>`);
+    <p class="small muted">Use the email and password set on the office computer, in Dheer Works › More › See it from home.</p></section>
+    <section class="card" style="max-width:460px"><h2>Staff: first time here?</h2>
+    ${S.cloudJoin ? `<p class="small">The owner gave you a joining code. Choose your email and a password (8 or more letters and numbers); you sign in with them from now on.</p>
+    <label class="field">Joining code<input type="text" id="hvCode" autocomplete="one-time-code" autocapitalize="characters" placeholder="ABCDE-23456" value="${esc((S.joinVals || {}).code || '')}"></label>
+    <label class="field">Your email<input type="text" id="hvJEmail" autocomplete="username" inputmode="email" value="${esc((S.joinVals || {}).email || '')}"></label>
+    <label class="field">A password<input type="password" id="hvJPass" autocomplete="new-password"></label>
+    <button class="btn" id="hvJoin" onclick="cloudJoin()">Join</button>` : `<p class="small">If the owner gave you a joining code, start here.</p><button class="btn sec" id="hvJoinOpen" onclick="S.cloudJoin=true;S.cloudErr='';render()">I have a joining code</button>`}</section>`);
+}
+async function cloudJoin() {
+  const code = $('hvCode').value.trim().toUpperCase(), email = $('hvJEmail').value.trim(), pw = $('hvJPass').value;
+  S.joinVals = {code, email}; // kept if something is wrong, so nothing has to be typed again but the password
+  if (!/^[A-Z2-9]{5}-?[A-Z2-9]{5}$/.test(code)) { S.cloudErr = 'Type the joining code as the owner gave it, like ABCDE-23456.'; return render(); }
+  if (!email.includes('@') || pw.length < 8) { S.cloudErr = 'Type your email and a password of 8 or more letters and numbers.'; return render(); }
+  S.cloudErr = ''; $('hvJoin').disabled = true; $('hvJoin').textContent = 'Joining…';
+  try {
+    const h = {apikey: CLOUD.key, Authorization: 'Bearer ' + CLOUD.key, 'Content-Type': 'application/json'};
+    const su = await fetch(CLOUD.url + '/auth/v1/signup', {method: 'POST', headers: h, body: JSON.stringify({email, password: pw})});
+    if (!su.ok) { const j = await su.json().catch(() => ({})); throw new Error(j.msg || j.error_description || 'Could not make the account (' + su.status + ')'); }
+    const r = await fetch(CLOUD.url + '/rest/v1/rpc/join_with_code', {method: 'POST', headers: h, body: JSON.stringify({p_code: code.length === 10 ? code.slice(0, 5) + '-' + code.slice(5) : code, p_email: email})});
+    const said = await r.json().catch(() => 'The store did not answer.');
+    if (said !== 'ok') throw new Error(typeof said === 'string' ? said : (said.message || 'Could not join'));
+    await sbAuth('password', {email, password: pw});
+    deviceSeen();
+    S.cloudJoin = false;
+    await cloudOpen();
+  } catch (e) { S.cloudErr = e.message; S.cloudView = 'signin'; render(); }
 }
 function cloudMoreView() {
   const saved = csSaved() || {}, list = (CS.idx && CS.idx.companies) || [];
@@ -797,14 +1522,22 @@ function cloudMoreView() {
       ${S.cloudErrBooks ? `<div class="note bad">${svg('alert', 22)}<p>${esc(S.cloudErrBooks)}</p></div>` : ''}
       <div class="btnrow"><button class="btn" onclick="cloudOpen(S.company)">Get the latest</button><button class="btn sec" onclick="cloudSignOut()">Sign out</button></div></section>
     ${list.length > 1 ? `<section><h2>Companies sent</h2><div class="list">${list.map(c => `<div ${tapAttrs(`cloudOpen(${ja(c.name)})`)}><span class="name"><b>${esc(c.name)}</b><span class="small muted">sent ${esc(new Date(c.taken_at).toLocaleString('en-IN', {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'}))}</span></span></div>`).join('')}</div></section>` : ''}
+    <section class="card" id="phoneCard"><h2>On this phone</h2>
+      <p class="small">${pinSaved() ? 'Locked with a PIN: the app asks for it when opened, and after 2 minutes away. The figures kept on this phone for when there is no internet are locked with it too.' : 'Add a PIN so that nobody else who picks up this phone can open your figures.'}</p>
+      ${S.pinEdit ? `<label class="field">New PIN (4 to 6 digits)<input type="password" inputmode="numeric" id="pinNew" maxlength="6" autocomplete="new-password"></label><label class="field">The same PIN again<input type="password" inputmode="numeric" id="pinAgain" maxlength="6" autocomplete="new-password"></label><div class="btnrow"><button class="btn" id="pinSave" onclick="pinSet()">Set the PIN</button><button class="btn sec" onclick="S.pinEdit=false;render()">Cancel</button></div>`
+        : `<div class="btnrow"><button class="btn sec" id="pinOpen" onclick="S.pinEdit=true;render()">${pinSaved() ? 'Change the PIN' : 'Lock with a PIN'}</button>${pinSaved() ? '<button class="btn sec" onclick="pinOff()">Take the PIN off</button>' : ''}</div>`}
+      <div class="btnrow">${localStorage.getItem('dw_notify') === '1' ? '<span class="small">New-figures notices are on.</span>' : '<button class="btn sec" id="notifyOn" onclick="notifyOn()">Tell me when new figures arrive</button>'}</div>
+      <p class="small muted">To keep it on the home screen like an app: in Chrome, menu › Add to Home screen; on iPhone, Share › Add to Home Screen.</p></section>
+    ${langChips()}
     <section class="card"><h2>Text size</h2><div class="btnrow">${[['normal', 'Normal'], ['large', 'Large'], ['xl', 'Largest']].map(([z, zl]) => `<button class="btn ${S.prefs.text_size === z ? '' : 'sec'}" onclick="cloudApi('/api/prefs', {method: 'POST', body: JSON.stringify({text_size: '${z}'})}).then(() => { applyPrefs(); render(); })">${zl}</button>`).join('')}</div></section>
   </div>`;
 }
 
 // ---------- rendering ----------
 function render() {
-const tabs = [['home', 'Home'], on('checks') && ['audit', 'Audit'], on('payments') && ['payments', 'Payments'],on('proforma') && !CLOUD && ['proforma', 'Pro forma'], on('customers') && ['customers', 'Customers'], on('stock') && ['stock', 'Stock'], ['books', 'Books'], ['more', 'More']].filter(Boolean);
-  if (!tabs.some(t => t[0] === S.tab) && S.tab !== 'bank' && !(S.tab === 'checks' && on('checks'))) S.tab = 'home';
+const staff = !!(S.dash && S.dash.staff);  // a staff member on the home view: dues, stock and orders only (staff.go)
+  const tabs = [!staff && ['home', 'Home'], !staff && on('checks') && ['audit', 'Audit'], ['payments', 'Payments'], on('proforma') && !CLOUD && ['proforma', 'Pro forma'], !staff && on('customers') && ['customers', 'Customers'], ['stock', 'Stock'], !staff && ['books', 'Books'], ['more', 'More']].filter(Boolean).filter(t => !(t[0] === 'payments' && !on('payments') && !staff) && !(t[0] === 'stock' && !on('stock') && !staff));
+  if (!tabs.some(t => t[0] === S.tab) && S.tab !== 'bank' && !(S.tab === 'checks' && on('checks') && !staff)) S.tab = staff ? 'payments' : 'home';
   const navTab = S.tab === 'bank' ? 'more' : S.tab === 'checks' ? 'audit' : S.tab;
   const nav = $('tabs');
   nav.style.setProperty('--tabs', tabs.length); nav.classList.toggle('many', tabs.length > 6);
@@ -812,6 +1545,7 @@ const tabs = [['home', 'Home'], on('checks') && ['audit', 'Audit'], on('payments
   nav.innerHTML = tabs.map(([k, l]) => `<button type="button" onclick="go('${k}')" ${navTab === k ? 'aria-current="page"' : ''}>${svg(k, 26)}${l}</button>`).join('');
   let html;
   if (!S.status) html = `<div class="wrap"><p class="muted" style="margin-top:40px">Starting…</p></div>`;
+  else if (CLOUD && PIN.locked) { html = lockView(); nav.classList.add('hidden'); }
   else if (CLOUD && S.cloudView) html = cloudView();
   else if (!S.status.ok) html = setupView();
   else if (!S.dash) html = header('Dheer Works') + `<div class="wrap"><section><div class="note bad">${svg('alert', 22)}<p>${esc(S.error || 'No data yet.')}</p></div><div class="btnrow"><button class="btn" onclick="load(true)">Try again</button></div></section></div>`;
@@ -833,6 +1567,8 @@ const tabs = [['home', 'Home'], on('checks') && ['audit', 'Audit'], on('payments
     });
   }
   const act = document.activeElement, fid = act && act.id, caret = act && act.selectionStart; // keep the cursor where it was
+  if (S.status && S.status.ok && S.dash) html += shareBar(html);
+  queueMicrotask(() => { translate($('page')); translate($('tabs')); });
   $('page').innerHTML = html + `<footer>Dheer Works · v${esc(S.status && S.status.version)} · reads Tally, never changes your books<br>Works with TallyPrime and Tally.ERP 9.Not affiliated with or endorsed by Tally Solutions Pvt. Ltd.</footer>`;
   if (fid && $(fid) && $(fid) !== document.activeElement) { const el = $(fid); el.focus({preventScroll: true}); try { if (caret != null) el.setSelectionRange(caret, caret); } catch (e) {} }
 }
@@ -844,13 +1580,44 @@ function header(title, subtitle) {
     <div class="toprow">${comp}
       <button class="iconbtn" aria-label="${CLOUD ? 'Get the latest from the office' : 'Read Tally again'}" title="${CLOUD ? 'Get the latest from the office' : 'Read Tally again'}" onclick="${S.dash || CLOUD ? 'load(true)' : 'connect()'}">${svg('refresh', 22)}</button></div>
     <h1>${esc(title)}</h1>
-    <div class="sub">${d && CLOUD ? `<span class="dot"></span><span>Home view · office figures sent ${esc(cloudWhen())}</span>` : d ? `<span class="dot"></span><span>Tally read at ${esc(d.generated_at)} · ${esc(d.today)}</span>` : ''}${SNAP ? '<span class="demo">PREVIEW · MADE-UP DATA</span>' : ''}${subtitle ? `<span>${esc(subtitle)}</span>` : ''}</div>
+    <div class="sub">${d && CLOUD ? `<span class="dot" ${S.offline ? 'style="background:var(--orange)"' : ''}></span><span>${S.offline ? 'No internet: the copy on this phone, sent ' : 'Home view · office figures sent '}${esc(cloudWhen())}</span>${S.newFigures ? ` <button class="linkbtn" onclick="cloudOpen(S.company)">New figures: open them</button>` : ''}` : d ? `<span class="dot"></span><span>Tally read at ${esc(d.generated_at)} · ${esc(d.today)}</span>` : ''}${SNAP ? '<span class="demo">PREVIEW · MADE-UP DATA</span>' : ''}${subtitle ? `<span>${esc(subtitle)}</span>` : ''}</div>
   </div></header>`;
 }
 
 function companySelect() {
-  return `<select aria-label="Company" onchange="pickCompany(this.value)" style="width:auto;max-width:min(70%,420px);min-height:44px;border-radius:999px;background:var(--bg);border:0;font-weight:600">${S.companies.map(c => `<option ${c.name === S.company ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>`;
+  const all = !CLOUD && !SNAP && S.companies.length > 1 ? `<option value="__all__">All companies…</option>` : '';
+  return `<select aria-label="Company" onchange="if(this.value==='__all__'){this.value=S.company;openV('group',{})}else pickCompany(this.value)" style="width:auto;max-width:min(70%,420px);min-height:44px;border-radius:999px;background:var(--bg);border:0;font-weight:600">${S.companies.map(c => `<option ${c.name === S.company ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}${all}</select>`;
 }
+// ---- every company on one screen (group.go) ----
+function groupLoad(body) {
+  S.grp = Object.assign(S.grp || {}, {loading: true});
+  (body ? post('/api/group', body) : api('/api/group')).then(j => {
+    S.grp = {data: j.group}; render();
+    if (j.group && j.group.reading && j.group.reading.running) setTimeout(() => { if (topV() && topV().v === 'group') groupLoad(); }, 1500);
+  });
+}
+function scoreBadge(s) { return `<span class="tag ${s >= 80 ? 't-green' : s >= 50 ? 't-orange' : 't-red'}" style="font-size:1rem">${s}/100</span>`; }
+function groupV(p) {
+  if (!S.grp || (!S.grp.data && !S.grp.loading)) groupLoad();
+  const g = S.grp && S.grp.data;
+  if (!g) return xhead('All companies') + `<div class="wrap"><section><p class="muted">Reading…</p></section></div>`;
+  const read = new Set(g.lines.map(l => l.company)), unread = S.companies.map(c => c.name).filter(n => !read.has(n));
+  const rd = g.reading;
+  const fig = (l, k) => l.profit == null && k === 'profit' ? '—' : short(l[k]);
+  const line = (l, total) => `<div ${total ? '' : tapAttrs(`S.stack=[];pickCompany(${ja(l.company)})`)} style="flex-wrap:wrap"><span class="name"><b>${esc(l.company)}</b><span class="small muted">sales this year ${short(l.sales)} · ${l.profit == null ? 'profit needs whole months' : (l.profit < 0 ? 'loss ' : 'profit ') + short(Math.abs(l.profit))}</span>
+    <span class="small">to collect ${short(l.receivable)} · to pay ${short(l.payable)} · cash and bank ${short(l.cash_bank)} · stock ${short(l.stock)}</span>${l.serious ? `<span class="small" style="color:var(--red);font-weight:700">${l.serious} serious ${l.serious === 1 ? 'finding' : 'findings'} in the internal audit</span>` : ''}${l.mismatch ? '<span class="small" style="color:var(--red);font-weight:700">Some figures do not agree with Tally</span>' : ''}</span><span class="amt">${scoreBadge(l.score)}</span></div>`;
+  const hits = S.grpHits;
+  return xhead('All companies', 'Every company read, side by side') + `<div class="wrap">
+    ${g.lines.length > 1 ? `<section class="card"><h2>All companies together</h2><div class="list" style="border:0">${line(g.total, true)}</div></section>` : ''}
+    ${rd && rd.running ? `<section><div class="note">${svg('alert', 22)}<p>Reading ${esc(rd.current || '')} (${rd.done} of ${rd.total} done)…</p></div></section>` : ''}
+    ${rd && !rd.running && (rd.errors || []).length ? `<section><div class="note bad">${svg('alert', 22)}<p>${rd.errors.map(esc).join('<br>')}</p></div></section>` : ''}
+    <section><h2>${g.lines.length} ${g.lines.length === 1 ? 'company' : 'companies'} <span class="small muted">· tap one to open it</span></h2><div class="list">${g.lines.map(l => line(l)).join('')}</div></section>
+    ${unread.length && !(rd && rd.running) ? `<section class="card"><p class="small">${unread.length} ${unread.length === 1 ? 'company is' : 'companies are'} not read yet: ${unread.map(esc).join(', ')}. Tally must have them open.</p><button class="btn" id="grpRead" onclick='groupLoad({action: "read", companies: ${ja(unread)}})'>Read ${unread.length === 1 ? 'it' : 'them'} now</button></section>` : ''}
+    <section><h2>Search every company</h2><div style="display:flex;gap:8px"><input type="search" id="grpQ" placeholder="A ledger, item or bill number" value="${esc(S.grpQ || '')}" onkeydown="if(event.key==='Enter')grpSearch()"><button class="btn sec" id="grpGo" onclick="grpSearch()">Search</button></div>
+      ${hits ? hits.map(h => { const r = h.result, n = r.ledgers.length + r.items.length + r.vouchers.length; return `<h3 style="margin-top:14px">${esc(h.company)} <span class="small muted">${n ? n + ' found' : 'nothing found'}</span></h3>${n ? `<div class="list">${r.ledgers.slice(0, 8).map(x => `<div ${tapAttrs(`S.thenOpen={v:"led",p:{name:${ja(x.name)}}};S.stack=[];pickCompany(${ja(h.company)})`)}><span class="name"><b>${esc(x.name)}</b><span class="small muted">ledger · ${esc(x.group || '')}</span></span><span class="amt">${drcr(x.amount)}</span></div>`).join('')}${r.items.slice(0, 5).map(x => `<div ${tapAttrs(`S.thenOpen={v:"item",p:{name:${ja(x.name)}}};S.stack=[];pickCompany(${ja(h.company)})`)}><span class="name"><b>${esc(x.name)}</b><span class="small muted">stock item</span></span><span class="amt"></span></div>`).join('')}${r.vouchers.slice(0, 8).map(x => `<div ${tapAttrs(`S.thenOpen={v:"vch",p:{id:${ja(x.id)}}};S.stack=[];pickCompany(${ja(h.company)})`)}><span class="name"><b>${esc(x.party || x.type)}</b><span class="small muted">${dmy(x.date)} · ${esc(x.type)} ${esc(x.no)}</span></span><span class="amt">${exact(x.amount)}</span></div>`).join('')}</div>` : ''}`; }).join('') : ''}</section>
+    ${notesHtml(g.notes)}</div>`;
+}
+function grpSearch() { S.grpQ = $('grpQ').value; post('/api/group', {action: 'search', q: S.grpQ}).then(j => { S.grpHits = j.ok ? j.hits : []; render(); }); }
 function pickCompany(name) { S.stack = []; S.bk = {}; S.company = name; S.custSeg = 'all'; S.open = {}; S.payParty = null; S.payAlloc = null; S.pfData = null; S.pfMode = 'list'; S.pfCur = null; load(false); }
 
 function tile(label, value, sub, subClass, drill) {
@@ -952,7 +1719,49 @@ function homeCard() {
     <p>On, for <b>${esc(c.email)}</b>. ${sent ? `This company's figures were sent ${esc(sent)}.` : 'Not sent yet for this company.'} They are sent after every reading.</p>
     ${c.error ? `<div class="note bad">${svg('alert', 22)}<p>${esc(c.error)}</p></div>` : ''}
     <p>At home, open <a href="${esc(c.url)}" target="_blank" rel="noopener"><b>${esc(c.url.replace(/^https?:\/\//, ''))}</b></a> and sign in with the same email and password.</p>
-    <div class="btnrow"><button class="btn" id="hmSend" onclick="homeSend()">Send now</button><button class="btn sec" onclick="homeOff()">Turn off</button></div></section>`;
+    <div class="btnrow"><button class="btn" id="hmSend" onclick="homeSend()">Send now</button><button class="btn sec" onclick="homeOff()">Turn off</button></div></section>
+    ${devicesCard()}
+    ${staffCard()}`;
+}
+// Every phone or computer that opened the home view, and a warning for a new one (staff.go)
+function newDeviceNote() {
+  const n = S.cloud && S.cloud.new_devices;
+  if (!n || !n.length || CLOUD || SNAP) return '';
+  return `<section id="newDevice"><div class="note bad">${svg('alert', 22)}<p><b>A new phone or computer opened your home view.</b> ${n.map(esc).join('; ')}. If it was not you or your staff, change the home view password (More › See it from home: turn off, then on with a new password) and take off any staff you do not know.</p></div><div class="btnrow"><button class="btn sec" id="devOk" onclick="devicesOk()">It was me or my staff</button></div></section>`;
+}
+async function devicesOk() { S.cloud = await post('/api/cloud', {action: 'devices_ok'}); render(); }
+function devicesCard() {
+  const c = S.cloud;
+  return `${newDeviceNote()}<section class="card" id="devicesCard"><h2>Phones and computers</h2>
+    ${c.devices ? (c.devices.length ? `<div class="list">${c.devices.map(d => `<div><span class="name"><b>${esc(d.label)}</b><span class="small muted">${esc(d.who)} · first ${new Date(d.first_seen).toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'})} · last ${new Date(d.last_seen).toLocaleDateString('en-IN', {day: 'numeric', month: 'short'})}</span></span></div>`).join('')}</div>` : '<p class="small muted">None yet.</p>')
+      : `<p class="small">Every phone or computer that opened the home view, yours and your staff's. A new one is shown on Home.</p><button class="btn sec" id="devList" style="align-self:flex-start" onclick="devicesLoad()">See them</button>`}</section>`;
+}
+async function devicesLoad() { const r = await post('/api/cloud', {action: 'devices'}); if (!r.ok) return toast(r.message || 'Could not get them'); S.cloud = r; render(); }
+// Staff on the home view (staff.go): see what customers owe, the stock and orders on their phone; nothing else
+function staffCard() {
+  const c = S.cloud;
+  if (!c.members) { if (!S.membersAsked) { S.membersAsked = true; post('/api/cloud', {action: 'members'}).then(r => { if (r.members) S.cloud.members = r.members; else S.cloud.membersErr = r.message; render(); }); } return c.membersErr ? `<section class="card"><h2>Staff</h2><p class="small">${esc(c.membersErr)}</p></section>` : ''; }
+  const row = m => `<div><span class="name"><b>${esc(m.name)}</b><span class="small ${m.joined_at ? '' : 'muted'}">${m.joined_at ? 'Joined ' + new Date(m.joined_at).toLocaleDateString('en-IN', {day: 'numeric', month: 'short'}) : 'Not joined yet · joining code <b class="mono" data-code>' + esc(m.code || '') + '</b>'}</span></span><span class="amt"><button class="linkbtn" onclick='staffRemove(${ja(m.name)})'>Take off</button></span></div>`;
+  return `<section class="card" id="staffCard"><h2>Staff</h2>
+    <p>Let a person see what customers owe, the stock and orders on their own phone: for collecting money or sending goods. They do not see profit, bank, suppliers or the books, and nothing can be changed.</p>
+    ${c.members.length ? `<div class="list">${c.members.map(row).join('')}</div>` : ''}
+    ${S.staffAdded ? `<div class="note">${svg('alert', 22)}<p>Give <b>${esc(S.staffAdded.name)}</b> this joining code: <b class="mono" style="font-size:1.3rem">${esc(S.staffAdded.code)}</b>. They open <b>${esc(c.url.replace(/^https?:\/\//, ''))}</b>, press <b>I have a joining code</b>, and choose their own email and password. The code works once.</p></div>
+      <a class="btn sec" style="align-self:flex-start" target="_blank" rel="noopener" href="${esc(waLink('', 'Dheer Works home view for ' + S.company + ':\nOpen ' + c.url + '\nPress "I have a joining code" and type ' + S.staffAdded.code + '\nThen choose your email and a password.'))}">Send it on WhatsApp</a>` : ''}
+    <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap"><label class="field" style="flex:1;min-width:200px">Name<input type="text" id="staffName" maxlength="60" placeholder="Ramesh (collection)"></label><button class="btn" id="staffAdd" onclick="staffAdd()">Add</button></div></section>`;
+}
+async function staffAdd() {
+  const name = $('staffName').value.trim();
+  if (!name) return toast('Type the name first');
+  $('staffAdd').disabled = true;
+  const r = await post('/api/cloud', {action: 'add_member', name, company: S.company});
+  if (!r.ok) { toast(r.message || 'Could not add'); $('staffAdd').disabled = false; return; }
+  S.cloud = Object.assign({}, S.cloud, {members: r.members}); S.staffAdded = r.added; render();
+}
+async function staffRemove(name) {
+  const r = await post('/api/cloud', {action: 'remove_member', name});
+  if (!r.ok) return toast(r.message || 'Could not take off');
+  S.cloud = Object.assign({}, S.cloud, {members: r.members}); if (S.staffAdded && S.staffAdded.name === name) S.staffAdded = null;
+  toast(name + ' can no longer see anything.'); render();
 }
 async function homeOn() {
   $('hmOn').disabled = true; $('hmOn').textContent = 'Turning on…';
@@ -1024,7 +1833,8 @@ function homeView() {
   const hiddenN = visible.length - alerts.length;
   const shown = S.allAlerts ? alerts : alerts.slice(0, 3);
   const name = d.company.replace(/\s*(&|and)?\s*(co\.?|company|pvt\.? ltd\.?|ltd\.?|llp)$/i, '').trim();
-  return header('Namaste') + `<div class="wrap">${mismatchCard()}${auditHomeCard()}${d.warning ? `<div class="note" style="background:#FEF3F2;border-color:#FDA29B;margin-top:14px">${svg('alert', 22)}<p><b>Check before you trust these numbers.</b> ${esc(d.warning)}</p></div>` : ''}<div class="cols"><div>
+  if (!CLOUD && !SNAP && !S.cloud) setTimeout(homeLoad, 0);
+  return header('Namaste') + `<div class="wrap">${mismatchCard()}${S.cloud && S.cloud.on ? newDeviceNote() : ''}${askCard()}${tallyBackupNote()}${auditHomeCard()}${d.warning ? `<div class="note" style="background:#FEF3F2;border-color:#FDA29B;margin-top:14px">${svg('alert', 22)}<p><b>Check before you trust these numbers.</b> ${esc(d.warning)}</p></div>` : ''}<div class="cols"><div>
     <section><h2>Today · ${esc(d.today_long)}</h2>
       <div class="tiles">
         ${tile('Sales today', short(h.sales_today), (h.bills_today === 1 ? '1 bill' : h.bills_today + ' bills') + ' · without GST', '', dr('sales_today'))}
@@ -1305,7 +2115,7 @@ function stockView() {
   const goneN = st0.dead.length - st.dead.length;
   const [neg, negMore] = firstFew('st-neg', st.negative, 20), [low, lowMore] = firstFew('st-low', st.low, 20), [fast, fastMore] = firstFew('st-fast', st.fast, 20), [dead, deadMore] = firstFew('st-dead', st.dead, 40);
   const row = (r, right, sub) => `<div data-focus="${esc(r.name)}"><span class="name"><b>${itemLink(r.name)}</b><span class="small muted">${sub}</span></span><span class="amt">${right}</span></div>`;
-  return header('Stock', st.count + ' items · value ' + short(st.value)) + `<div class="wrap"><section class="noprint"><div class="btnrow"><button class="btn sec" onclick='openV("items", {})'>All stock items, with every movement</button></div></section>
+  return header('Stock', st.count + ' items · value ' + short(st.value)) + `<div class="wrap"><section class="noprint"><div class="btnrow"><button class="btn sec" onclick='openV("items", {})'>All stock items, with every movement</button><button class="btn sec" id="openAge" onclick='openV("age", {})'>How old is the stock</button>${on('stock') && (S.dash.stock.godowns || 0) > 1 ? `<button class="btn sec" id="openGodowns" onclick='openV("godowns", {})'>Stock in each godown</button>` : ''}${(S.dash.stock.batches || 0) > 0 ? `<button class="btn sec" id="openBatches" onclick='openV("batches", {})'>Stock by lot or batch</button>` : ''}${S.dash.stock.sales_orders ? `<button class="btn sec" id="openSO" onclick='openV("orders", {side: "sales"})'>Orders still to supply (${S.dash.stock.sales_orders})</button>` : ''}${S.dash.stock.purchase_orders ? `<button class="btn sec" id="openPO" onclick='openV("orders", {side: "purchase"})'>Orders still to receive (${S.dash.stock.purchase_orders})</button>` : ''}</div></section>
     <section><div class="tiles" style="grid-template-columns:repeat(3,minmax(0,1fr))">
       ${tile('selling fast', `<span style="color:var(--good)">${st.fast.length}</span>`)}${tile('not selling', `<span style="color:var(--orange)">${st.dead.length}</span>`)}${tile('below zero', `<span style="color:var(--red)">${st.negative.length}</span>`)}
     </div></section>
@@ -1428,10 +2238,11 @@ function auditView() {
     ${m.serious ? `<section><div class="note bad">${svg('alert', 22)}<p><b>Some figures do not agree with Tally's own totals.</b> Findings may be off until this is fixed. See Books below.</p></div></section>` : ''}
     ${auditChips(p)}
     <section><h2>${esc(a.span)}</h2>${sum}</section>
+    <section><details class="why"><summary>Health score: ${scoreBadge(a.score)}</summary><p class="small">${(a.score_why || []).map(esc).join('; ')}.</p>${!CLOUD && S.companies.length > 1 ? `<button class="btn sec" onclick='openV("group", {})'>All companies side by side</button>` : ''}</details></section>
     <section><div class="areagrid">${a.areas.map(x => areaTile(x, p)).join('')}</div></section>
     ${notesHtml(a.notes)}
     <section><p class="small muted">Findings marked <b>Today</b> are about balances as they stand today (bills overdue, stock, ledger balances), whatever period you pick. These checks help you and your CA catch problems early. They are not tax advice; your CA makes the final call.</p>
-    <div class="btnrow noprint"><button class="btn sec" onclick="go('checks')">The checks as one list</button>${CLOUD ? '' : `<button class="btn sec" onclick="load(true)">Read Tally again</button>`}</div></section>
+    <div class="btnrow noprint"><button class="btn sec" onclick="go('checks')">The checks as one list</button>${CLOUD ? '' : `<a class="btn sec" id="auditPdf" href="/api/books/auditpdf?${new URLSearchParams({company: S.company, from: p.from || '', to: p.to || ''})}">Save the audit as PDF</a><button class="btn sec" onclick="load(true)">Read Tally again</button>`}</div></section>
   </div>`;
 }
 function findingCard(f, p) {
@@ -1444,7 +2255,25 @@ function findingCard(f, p) {
     ${f.rule ? `<span class="tiny muted" style="font-weight:600">${esc(f.rule)}</span>` : ''}
     ${f.how ? `<details class="why"><summary>How we worked this out</summary><p>${esc(f.how)}</p></details>` : ''}
     ${f.count ? `<button class="btn sec" style="align-self:flex-start" onclick='openV("auditFind", ${ja({id: f.id, from: p.from, to: p.to})})'>See the ${f.count === 1 ? 'entry' : f.count.toLocaleString('en-IN') + ' entries'} ›</button>` : ''}
+    ${doneHtml(f)}
   </article>`;
+}
+// "Looked into": the owner's mark on a finding, with a note (audit2.go). A finding
+// that grows after the mark counts again in the health score.
+function doneHtml(f) {
+  if (f.done) {
+    const t = `<p class="small" data-done="${esc(f.id)}"><b class="${f.grown ? 'r-txt-medium' : 'r-txt-ok'}">✓ Looked into on ${dmy(f.done.at)}</b>${f.done.note ? ': ' + esc(f.done.note) : ''}${f.grown ? ' · <b>more has come up since</b>' : ''}</p>`;
+    return t + (CLOUD || SNAP ? '' : `<div class="btnrow noprint">${f.grown ? `<button class="btn sec" onclick='markDone(${ja(f.id)}, ${f.count}, ${f.amount}, true)'>Mark again as looked into</button>` : ''}<button class="linkbtn" onclick='markDone(${ja(f.id)}, 0, 0, false)'>Take off the mark</button></div>`);
+  }
+  if (CLOUD || SNAP) return '';
+  if (S.doneEdit === f.id) return `<div class="noprint" style="display:flex;flex-direction:column;gap:8px"><label class="field">What was done (you can leave it empty)<input type="text" id="doneNote" maxlength="500" placeholder="For example: the CA corrected these"></label><div class="btnrow"><button class="btn" onclick='markDone(${ja(f.id)}, ${f.count}, ${f.amount}, true)'>Save</button><button class="btn sec" onclick="S.doneEdit=null;render()">Cancel</button></div></div>`;
+  return `<button class="btn sec noprint" style="align-self:flex-start" onclick='S.doneEdit=${ja(f.id)};render()'>Mark as looked into</button>`;
+}
+async function markDone(id, count, amount, on) {
+  const el = document.getElementById('doneNote'), note = el ? el.value.trim() : (on && S.prefs.audit_done && (S.prefs.audit_done[S.company + '|' + id] || {}).note) || '';
+  S.prefs = await post('/api/prefs', {audit_done: {[S.company + '|' + id]: on ? {at: S.dash.today_iso, note, count, amount} : {at: ''}}});
+  S.doneEdit = null;
+  auditReset(); render();
 }
 function auditAreaV(p) {
   const c = bk({what: 'audit', from: p.from, to: p.to}), a = c.data;
@@ -1458,6 +2287,7 @@ function auditAreaV(p) {
     ${ar.clear.length ? `<section><h2>Checked and fine</h2><div class="card"><ul class="clearlist">${ar.clear.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></section>` : ''}
     ${ar.id === 'tax' ? gstCard(a) : ''}
     ${ar.id === 'tax' && (a.dates || []).length ? `<section><h2>Coming up</h2><div class="card"><ul class="clearlist soon">${a.dates.map(x => `<li><span><b>${dmy(x.date)}</b> · ${esc(x.what)}</span></li>`).join('')}</ul></div></section>` : ''}
+    ${ar.id === 'books' && !CLOUD && !SNAP ? `<section class="noprint"><div class="card"><b>Related parties</b><p class="small">Firms of relatives, partners or directors. Dealings with them are reported in the tax audit. ${Object.keys(S.prefs.related || {}).some(k => k.startsWith(S.company + '|')) ? 'Some are marked.' : 'None is marked yet.'}</p><button class="btn sec" style="align-self:flex-start" onclick='openV("related", ${ja({from: p.from, to: p.to})})'>Mark related parties ›</button></div></section>` : ''}
     ${ar.id === 'purchases' && !CLOUD && !SNAP ? `<section class="noprint"><div class="card"><b>Which suppliers are micro or small (MSME)?</b><p class="small">Bills of micro and small suppliers must be paid within 45 days. ${a.msme_set ? 'Some are marked.' : 'None is marked yet, in Tally or here.'}</p><button class="btn sec" style="align-self:flex-start" onclick='openV("msme", ${ja({from: p.from, to: p.to})})'>Mark MSME suppliers ›</button></div></section>` : ''}
     ${(ar.soon || []).length ? `<section><h2>Coming soon</h2><div class="card"><ul class="clearlist soon">${ar.soon.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></section>` : ''}
   </div>`;
@@ -1478,6 +2308,7 @@ function auditFindV(p) {
     let ex = f.exempt && !CLOUD && !SNAP && (x.ledger || x.title) ? `<button class="linkbtn" onclick='event.stopPropagation();setExempt(${ja(x.ledger || x.title)}, true)'>Exempt ledger</button>` : '';
     if (x.item && (f.id === 'dead-stock' || f.id === 'negative-stock')) ex += remBtn('item', x.item, 'Remove · stuck for good, stop showing');
     if (f.area === 'collect' || f.id === 'supplier-advances' || f.id === 'old-balances') ex += remBtn('party', x.title, 'Remove · stuck for good, stop showing');
+    if (x.msg && !SNAP) { const sp = ((S.dash.payments || {}).pay || {parties: []}).parties.find(s => s.name === x.party), ph = sp && sp.phone || ''; ex += `<a class="linkbtn" target="_blank" rel="noopener" href="${esc(waLink(ph, x.msg))}" onclick="event.stopPropagation()">Send them the list on WhatsApp</a> <button class="linkbtn" onclick='event.stopPropagation();copyText(${ja(x.msg)})'>Copy the message</button>`; }
     return `<div ${js ? tapAttrs(js) : ''}><span class="name"><b>${esc(x.title || '(no name)')}</b><span class="small muted">${[x.date ? dmy(x.date) : '', esc(x.sub || '')].filter(Boolean).join(' · ')}</span>${x.note ? `<span class="tiny muted">${esc(x.note)}</span>` : ''}${ex}</span><span class="amt" style="text-align:right">${amt(x.amount)}</span></div>`;
   };
   const copy = f.title + ' (' + spanText(p.from, p.to) + ')\n' + (f.rows || []).map(x => [x.date ? dmy(x.date) : '', x.title, x.sub, amt(x.amount), x.note].filter(Boolean).join(' · ')).join('\n');
@@ -1498,7 +2329,7 @@ function auditFindV(p) {
 const GSTN = {'2b': 'GSTR-2B', '1': 'GSTR-1', '3b': 'GSTR-3B'};
 function gstCard(a) {
   const fl = a.gst_files || [];
-  const rows = fl.map(f => `<li><span><b>${GSTN[f.kind] || f.kind}</b> for ${esc(monthYear(f.period))}${f.count ? ` · ${NF0.format(f.count)} bills` : ''}${CLOUD ? '' : ` <button class="linkbtn" onclick='gstRemove(${ja(f.kind)}, ${ja(f.period)})'>Take off</button>`}</span></li>`).join('');
+  const rows = fl.map(f => `<li><span><b>${GSTN[f.kind] || f.kind}</b> for ${esc(monthYear(f.period))}${f.count ? ` · ${NF0.format(f.count)} ${f.count === 1 ? 'bill' : 'bills'}` : ''}${CLOUD ? '' : ` <button class="linkbtn" onclick='gstRemove(${ja(f.kind)}, ${ja(f.period)})'>Take off</button>`}</span></li>`).join('');
   if (CLOUD && !fl.length) return '';
   return `<section><h2>GST portal files</h2><div class="card">
     <p class="small">Download from the GST portal (Returns): <b>GSTR-2B</b> (the JSON, or the zip it comes in), your filed <b>GSTR-1</b> and <b>GSTR-3B</b> (JSON). The app checks them against Tally: credit taken on bills your supplier never reported, bills reported but not booked, sales left out, and tax declared short. The files stay on this computer.</p>
@@ -1524,6 +2355,154 @@ async function gstRemove(kind, period) {
   auditReset(); render();
 }
 // marking which suppliers are micro or small: their bills must be paid in 45 days
+// Cost centres (planning.go)
+function centresV(p) {
+  if (!p.from) Object.assign(p, {from: S.dash.year_from_iso, to: S.dash.today_iso});
+  const c = bk({what: 'centres', from: p.from, to: p.to}), v = c.data;
+  if (!v) return xhead('Cost centres') + `<div class="wrap">${periodChips(p)}${waitHtml(c)}</div>`;
+  const cats = [...new Set(v.centres.map(x => x.cat))];
+  const row = r => `<div ${tapAttrs(`fig(${ja(r.drill)})`)}><span class="name"><b>${esc(r.name)}</b><span class="small muted">income ${exact(r.income)} · expenses ${exact(r.expense)}</span></span><span class="amt" style="${r.net < 0 ? 'color:var(--red)' : ''}">${exact(r.net)}</span></div>`;
+  return xhead('Cost centres', v.span) + `<div class="wrap">${periodChips(p)}
+    <section><p class="small">${esc(v.how)}</p></section>
+    ${cats.map(ct => `<section><h2>${esc(ct || 'Cost centres')}</h2><div class="list">${v.centres.filter(x => x.cat === ct).map(row).join('')}</div></section>`).join('')}
+    ${notesHtml(v.notes)}</div>`;
+}
+// Targets and budgets (planning.go): set here, kept on the office computer
+function targetsFor() { return ((S.prefs.targets || {})[S.company]) || {}; }
+function targetsV(p) {
+  const t = targetsFor();
+  const c = bk({what: 'targets', month: p.month || '', t: JSON.stringify(t)}), v = c.data;
+  if (!v) return xhead('Targets and budgets') + `<div class="wrap">${waitHtml(c)}</div>`;
+  const bar = (pct, bad) => `<span style="display:block;height:10px;border-radius:5px;background:var(--line);overflow:hidden;max-width:320px"><span style="display:block;height:100%;width:${Math.min(100, Math.max(0, pct))}%;background:${bad ? 'var(--red)' : 'var(--good)'}"></span></span>`;
+  const line = l => {
+    const js = l.drill ? `fig(${ja(l.drill)})` : `openV("led", ${ja({name: l.ledger, from: v.from, to: v.to})})`;
+    const bad = l.kind === 'budget' ? l.over : l.behind;
+    const say = l.kind === 'budget' ? (l.over ? `${exact(l.actual - l.target)} over the budget` : `${exact(l.target - l.actual)} left`) : (l.behind ? `behind: should be ${exact(l.pace)} by today` : 'on track');
+    return `<div ${tapAttrs(js)}><span class="name"><b>${esc(l.name)}</b><span class="small">${exact(l.actual)} of ${exact(l.target)} · ${l.pct}%</span>${bar(l.pct, bad)}<span class="small" style="${bad ? 'color:var(--red);font-weight:700' : 'color:var(--good)'}">${esc(say)}</span></span><span class="amt">${exact(l.actual)}</span></div>`;
+  };
+  const sales = v.lines.filter(l => l.kind !== 'budget'), budgets = v.lines.filter(l => l.kind === 'budget');
+  const edit = !CLOUD && !SNAP;
+  const inp = (id, val, label) => `<label class="field" style="max-width:220px">${esc(label)}<input type="text" inputmode="decimal" id="${id}" value="${val ? esc(String(val)) : ''}" placeholder="₹ a month"></label>`;
+  return xhead('Targets and budgets', v.label + ` · day ${v.days_gone} of ${v.days}`) + `<div class="wrap">
+    <section class="noprint"><div class="chips">${[0, 1, 2].map(i => { const d = new Date(S.dash.today_iso); d.setDate(1); d.setMonth(d.getMonth() - i); const m = d.toISOString().slice(0, 7); return `<button class="chip" aria-pressed="${v.month === m}" onclick='setP({month: ${ja(m)}})'>${d.toLocaleString('en-IN', {month: 'long'})}</button>`; }).join('')}</div></section>
+    ${v.set ? '' : `<section><div class="note">${svg('alert', 22)}<p>No target or budget is set yet.${edit ? ' Set them below: a sales target for the month, one for each salesman, and a budget for the expenses you want to watch.' : ' They are set on the office computer.'}</p></div></section>`}
+    ${sales.length ? `<section><h2>Sales against target</h2><div class="list">${sales.map(line).join('')}</div></section>` : ''}
+    ${budgets.length ? `<section><h2>Spending against budget</h2><div class="list">${budgets.map(line).join('')}</div></section>` : ''}
+    ${edit ? `<section class="card noprint" id="targetEdit"><h2>Set targets and budgets</h2><p class="small muted">Each is for a whole month. Leave empty for none. Kept on this computer.</p>
+      ${inp('tgSales', t.sales, 'Sales target (without GST)')}
+      ${v.salesmen.length ? `<b>Salesmen</b>${v.salesmen.map((s, i) => inp('tgSm' + i, (t.salesmen || {})[s], s)).join('')}` : '<p class="small muted">Salesmen appear here once sales bills in Tally have a salesman cost centre.</p>'}
+      <b>Expenses</b>${v.expenses.slice(0, 15).map((e, i) => inp('tgEx' + i, (t.budgets || {})[e.name], e.name + ' (this month ' + short(e.amount) + ')')).join('')}
+      <button class="btn" id="tgSave" style="align-self:flex-start" onclick="saveTargets()">Save targets and budgets</button></section>` : ''}
+  </div>`;
+}
+async function saveTargets() {
+  const v = topV(), c = bk({what: 'targets', month: v.p.month || '', t: JSON.stringify(targetsFor())}).data;
+  const num = id => { const e = $(id); if (!e) return 0; const x = Number(String(e.value).replace(/[₹,\s]/g, '')); return isFinite(x) && x > 0 ? x : 0; };
+  const t = {sales: num('tgSales'), salesmen: {}, budgets: {}};
+  c.salesmen.forEach((s, i) => { const x = num('tgSm' + i); if (x) t.salesmen[s] = x; });
+  c.expenses.slice(0, 15).forEach((e, i) => { const x = num('tgEx' + i); if (x) t.budgets[e.name] = x; });
+  Object.entries(targetsFor().budgets || {}).forEach(([k, x]) => { if (!c.expenses.slice(0, 15).some(e => e.name === k)) t.budgets[k] = x; });
+  S.prefs = await post('/api/prefs', {targets: {[S.company]: t}});
+  S.bk = {}; toast('Saved'); render();
+}
+// Ask in plain words (ask.go): English, हिंदी or বাংলা, typed or spoken
+function askCard() {
+  const c = S.askQ ? bk({what: 'ask', q: S.askQ}) : null, a = c && c.data;
+  const mic = (window.SpeechRecognition || window.webkitSpeechRecognition) ? `<button class="btn sec" id="askMic" aria-label="Speak the question" onclick="askSpeak()">🎤</button>` : '';
+  let ans = '';
+  if (c && c.loading) ans = `<p class="muted">Working it out…</p>`;
+  else if (c && c.error) ans = `<div class="note bad">${svg('alert', 22)}<p>${esc(c.error)}</p></div>`;
+  else if (a) {
+    let text = a.text;
+    if (text.includes('%OVERDUE%')) text = text.replace('%OVERDUE%', exact(((S.dash.payments || {}).receive || {}).overdue || 0));
+    const o = a.open || {}, js = o.kind === 'fig' ? `fig(${ja(o.id)})` : o.kind === 'led' ? `openV("led", ${ja({name: o.name, from: o.from, to: o.to})})` : o.kind === 'item' ? `openItem(${ja(o.name)})` : o.kind === 'stmt' ? `openV("stmt", ${ja({kind: o.k, from: o.from, to: o.to})})` : o.kind === 'tab' ? `go(${ja(o.tab)})` : '';
+    ans = a.ok ? `<div id="askAnswer" data-keep><p style="font-size:1.2rem;font-weight:700;margin:4px 0">${esc(text)}</p><p class="small muted">Understood as: ${esc(a.understood)}</p>${js ? `<button class="btn sec" id="askOpen" style="align-self:flex-start" onclick='${js}'>See the entries ›</button>` : ''}</div>`
+      : `<div id="askAnswer" data-keep><p>${esc(text)}</p><div class="chips">${(a.tries || []).map(t => `<button class="chip" onclick='askGo(${ja(t)})'>${esc(t)}</button>`).join('')}</div></div>`;
+  }
+  return `<section class="card noprint" id="askCard"><b>Ask in plain words</b><span class="small muted">English, हिंदी or বাংলা. For example: "How much does Sen Brothers owe?" · "इस महीने कितनी बिक्री हुई?" · "নগদ কত আছে?"</span>
+    <div style="display:flex;gap:8px;align-items:center"><input type="text" id="askIn" style="flex:1;min-height:48px;font-size:1.05rem;padding:8px 12px;border:1px solid var(--line);border-radius:10px" placeholder="Type a question" value="${esc(S.askQ || '')}" onkeydown="if(event.key==='Enter')askGo(this.value)">${mic}<button class="btn" id="askGo" onclick="askGo($('askIn').value)">Ask</button></div>${ans}</section>`;
+}
+function askGo(q) { q = (q || '').trim(); if (!q) return; S.askQ = q; render(); }
+function askSpeak() {
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition, r = new R();
+  r.lang = {hi: 'hi-IN', bn: 'bn-IN'}[S.prefs.lang] || 'en-IN'; r.interimResults = false;
+  r.onresult = e => askGo(e.results[0][0].transcript);
+  r.onerror = () => toast('Could not hear. Try again, or type the question.');
+  toast('Speak now…'); r.start();
+}
+// What was done in the app (activity.go)
+function activityV(p) {
+  if (!S.activity) { api('/api/activity').then(j => { S.activity = j; render(); }); return xhead('What was done in the app') + `<div class="wrap"><section><p class="muted">Opening…</p></section></div>`; }
+  const a = S.activity, recs = a.recs || [];
+  const row = r => `<div><span class="name"><b>${esc(r.what)}</b><span class="small muted">${new Date(r.at).toLocaleString('en-IN', {day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit'})}${r.co ? ' · ' + esc(r.co) : ''}</span></span></div>`;
+  return xhead('What was done in the app', recs.length + (recs.length === 1 ? ' thing' : ' things') + ', newest first') + `<div class="wrap">
+    ${a.notice ? `<section><div class="note bad">${svg('alert', 22)}<p>${esc(a.notice)}</p></div></section>` : ''}
+    <section><div class="btnrow noprint"><button class="btn sec" onclick="S.activity=null;render()">Look again</button></div><div class="list">${recs.length ? paged('act', recs, row) : '<div><span class="muted">Nothing yet.</span></div>'}</div></section></div>`;
+}
+// Orders still to supply or receive (orders.go)
+function ordersV(p) {
+  const c = bk({what: 'orders', side: p.side}), o = c.data, sales = p.side === 'sales';
+  const title = sales ? 'Orders still to supply' : 'Orders still to receive';
+  if (!o) return xhead(title) + `<div class="wrap">${waitHtml(c)}</div>`;
+  const row = l => `<div ${tapAttrs(`openVch(${ja(l.id)})`)}><span class="name"><b>${esc(l.party || '(no party)')}</b><span class="small">${esc(l.item)} · ${qty(l.pending, l.unit)} still to ${sales ? 'send' : 'come'} of ${qty(l.ordered, l.unit)}</span><span class="small muted">Order ${esc(l.no)} of ${dmy(l.date)}${l.due ? ' · due ' + dmy(l.due) : ''}</span>${l.late ? `<span class="small" style="color:var(--red);font-weight:700">${l.late} ${l.late === 1 ? 'day' : 'days'} late</span>` : ''}</span><span class="amt">${exact(l.value)}</span></div>`;
+  return xhead(title, o.orders + (o.orders === 1 ? ' order' : ' orders')) + `<div class="wrap">
+    <section class="card"><span class="small muted">Value still to ${sales ? 'supply' : 'receive'}, at the order rates</span><div class="amtbig" style="font-size:1.8rem">${exact(o.total)}</div>${o.late_value >= 1 ? `<span class="small" style="color:var(--red);font-weight:700">${exact(o.late_value)} of it is past the due date</span>` : ''}<p class="small">${esc(o.how)}</p></section>
+    <section><h2>${o.lines.length} ${o.lines.length === 1 ? 'line' : 'lines'}, late first</h2><div class="list">${o.lines.length ? paged('ord', o.lines, row) + sumRow('Total', exact(o.total), true) : `<div><span class="muted">Nothing pending.</span></div>`}</div></section>
+    ${notesHtml(o.notes)}</div>`;
+}
+// Goods in and out of each godown (orders.go)
+function godownsV(p) {
+  if (!p.from) Object.assign(p, {from: S.dash.year_from_iso, to: S.dash.today_iso});
+  const c = bk({what: 'godowns', from: p.from, to: p.to}), g = c.data;
+  if (!g) return xhead('Godowns') + `<div class="wrap">${periodChips(p)}${waitHtml(c)}</div>`;
+  const row = it => `<div ${tapAttrs(`openItem(${ja(it.item)})`)}><span class="name"><b>${esc(it.item)}</b><span class="small muted">in ${qty(it.in, it.unit)} · out ${qty(it.out, it.unit)}</span></span><span class="amt">${it.net >= 0 ? '+' : ''}${qty(it.net, it.unit)}</span></div>`;
+  return xhead('Goods in and out of each godown', g.span) + `<div class="wrap">${periodChips(p)}
+    ${g.godowns.map(x => `<section><h2>${esc(x.name)} <span class="small muted">· ${x.items.length} ${x.items.length === 1 ? 'item' : 'items'}</span></h2><div class="list">${x.items.map(row).join('')}</div></section>`).join('') || '<section><p class="muted">No godown is named on the entries in these dates.</p></section>'}
+    ${notesHtml(g.notes)}</div>`;
+}
+// What is left of each lot (orders.go)
+function batchesV(p) {
+  const c = bk({what: 'lots'}), l = c.data;
+  if (!l) return xhead('Stock by lot') + `<div class="wrap">${waitHtml(c)}</div>`;
+  const row = r => `<div ${tapAttrs(`fig(${ja(r.drill)})`)}><span class="name"><b>${esc(r.item)} · lot ${esc(r.lot)}</b><span class="small">${qty(r.left, r.unit)} left of ${qty(r.in, r.unit)}</span><span class="small muted">came in ${dmy(r.first)} · ${r.days} days ago${r.rate ? ' · bought at ' + exact(r.rate) : ''}</span></span><span class="amt">${exact(r.value)}</span></div>`;
+  const old = r => `<div ${tapAttrs(`fig(${ja(r.drill)})`)}><span class="name"><b>${esc(r.item)} · lot ${esc(r.lot)}</b><span class="small muted">${qty(r.out, r.unit)} taken out since ${dmy(l.since)}</span></span><span class="amt">${qty(-r.left, r.unit)}</span></div>`;
+  return xhead('Stock by lot', 'As on ' + dmy(l.today)) + `<div class="wrap">
+    <section><div class="note">${svg('alert', 22)}<p>Oldest lot first: sell these first. Tap a lot to see every entry that moved it.</p></div></section>
+    ${tiesHtml(l.ties)}
+    <section><h2>${l.lots.length} ${l.lots.length === 1 ? 'lot' : 'lots'} with stock left</h2><div class="list">${l.lots.length ? paged('lots', l.lots, row) + sumRow('Total at buying rates', exact(l.total), true) : '<div><span class="muted">No lot has stock left.</span></div>'}</div></section>
+    ${l.older.length ? `<section><h2>Older lots <span class="small muted">· in stock before ${dmy(l.since)}</span></h2><div class="list">${l.older.map(old).join('')}</div></section>` : ''}
+    ${notesHtml(l.notes)}</div>`;
+}
+// How old the stock is (stockage.go): what is left of each item matched to the latest goods in
+function ageV(p) {
+  const c = bk({what: 'stockage'}), a = c.data;
+  if (!a) return xhead('How old is the stock') + `<div class="wrap">${waitHtml(c)}</div>`;
+  const nb = a.buckets.length;
+  const tiles = a.buckets.map((b, i) => tile(b.label.replace(/ \(older.*$/, ''), short(b.value), b.items ? b.items + (b.items === 1 ? ' item' : ' items') : 'none', i >= 4 && b.value >= 1 ? 'r-txt-high' : '', b.value ? b.drill : '')).join('');
+  const row = it => {
+    const old = it.unknown ? 'some from before ' + dmy(a.since) : it.old_days + ' days old at most';
+    const bar = it.buckets.map((v, i) => v > 0 ? `<span title="${esc(a.buckets[i].label)}" style="display:inline-block;height:8px;width:${Math.max(2, 100 * v / it.value)}%;background:${['var(--good)', '#8bc34a', 'var(--orange)', '#e67e22', 'var(--red)', '#7f1d1d'][i]}"></span>` : '').join('');
+    return `<div ${tapAttrs(`openItem(${ja(it.name)})`)}><span class="name"><b>${esc(it.name)}</b><span class="small muted">${qty(it.qty, it.unit)} · ${esc(old)}</span><span style="display:flex;width:100%;max-width:260px;border-radius:4px;overflow:hidden;background:var(--line)">${bar}</span></span><span class="amt">${exact(it.value)}</span></div>`;
+  };
+  return xhead('How old is the stock', 'As on ' + dmy(a.today)) + `<div class="wrap">
+    <section><div class="note">${svg('alert', 22)}<p>What is left of each item is matched to the latest goods that came in (first in, first out). Tea loses quality as it ages: sell the old lots first.</p></div></section>
+    <section><div class="tiles" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${tiles}</div>${tiesHtml(a.ties)}</section>
+    <section><h2>${a.items.length} items, oldest first</h2><div class="list">${paged('age', a.items, row)}${sumRow('Total', exact(a.total), true)}</div></section>
+    ${notesHtml(a.notes)}</div>`;
+}
+async function setRelated(name, v) {
+  const k = S.company + '|' + name.trim().toLowerCase();
+  S.prefs = await post('/api/prefs', {related: {[k]: v}});
+  auditReset(); render();
+}
+function relatedV(p) {
+  const c = bk({what: 'audit', from: p.from, to: p.to}), a = c.data;
+  if (!a) return xhead('Related parties') + `<div class="wrap">${waitHtml(c)}</div>`;
+  const row = s => `<div><span class="name"><b>${esc(s.name)}</b><span class="small muted">balance ${short(s.bought)}</span></span><span class="amt"><button class="chip" aria-pressed="${s.msme === 'related'}" onclick='setRelated(${ja(s.name)}, ${s.msme !== 'related'})'>${s.msme === 'related' ? '✓ Related' : 'Related?'}</button></span></div>`;
+  return xhead('Related parties', 'Relatives, partners, directors and their firms') + `<div class="wrap">
+    <section><div class="note">${svg('alert', 22)}<p>Mark every customer, supplier or loan account that belongs to a relative, a partner or director, or a firm they own or control. The internal audit then lists every dealing with them.</p></div></section>
+    ${listWithSearch('rel', a.parties || [], row, 'Search a name')}</div>`;
+}
 async function setMSME(name, v) {
   const k = S.company + '|' + name.trim().toLowerCase();
   S.prefs = await post('/api/prefs', {msme: {[k]: v}});
@@ -1556,8 +2535,58 @@ const FEATURES = [
   ['payments', 'Payments', 'Bills not yet paid, both ways, with due dates'],
   ['proforma', 'Pro forma invoices', 'Quotes with GST for a customer, to print or send on WhatsApp'],
 ];
-const SOON = [['Late payments and this week\'s cash', 'Needs bill-wise details from Tally'], ['All your companies on one screen', 'Combined sales, cash and dues'], ['WhatsApp morning report', 'Every day at 8 AM'], ['Ask (AI)', 'Ask anything in English, हिंदी or বাংলা'], ['Staff logins', 'Accountant, sales and godown staff see only their part']];
+const SOON = [['WhatsApp morning report', 'The morning summary on WhatsApp (needs a WhatsApp Business account); by email now, below']];
 
+// The morning reading (morning.go): off unless turned on here
+function morningCard() {
+  if (CLOUD || SNAP) return '';
+  if (!S.morning) { api('/api/morning').then(j => { S.morning = j; render(); }); return ''; }
+  const m = S.morning.morning, ready = S.morning.mail_ready;
+  return `<section><h2>Morning reading</h2><div class="card" id="morningCard">
+    <p class="small">Off unless you turn it on. When on, at the time you choose (while this program is open), the app reads Tally once a day, the same as pressing "Read Tally again", and emails you a short summary: yesterday's sales and money, what is overdue, stock running low and audit points. It can also email payment reminders to customers due one that day.</p>
+    ${ready ? '' : `<div class="note bad">${svg('alert', 22)}<p>Set up the email account (above) first: the summary goes by email.</p></div>`}
+    <div class="switchrow"><div class="txt"><b>Morning reading</b><span class="small muted">${m.on ? 'On, every day at ' + esc(m.at) : 'Off'}</span></div><button class="switch" role="switch" id="mornOn" aria-checked="${!!m.on}" aria-label="Morning reading" onclick="morningSet({on: ${!m.on}})"></button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><label class="field" style="max-width:160px">Time<input type="time" id="mornAt" value="${esc(m.at || '08:30')}" onchange="morningSet({at: this.value})"></label>
+    <label class="field" style="flex:1;min-width:220px">Send the summary to<input type="text" id="mornTo" inputmode="email" value="${esc(m.to || '')}" placeholder="your email" onchange="morningSet({to: this.value})"></label></div>
+    <div class="switchrow"><div class="txt"><b>Email me the summary</b></div><button class="switch" role="switch" id="mornSum" aria-checked="${!!m.summary}" aria-label="Email me the summary" onclick="morningSet({summary: ${!m.summary}})"></button></div>
+    <div class="switchrow"><div class="txt"><b>Email customers a copy of yesterday's bills</b><span class="small muted">A PDF copy of each sales bill, to customers with an email address in Tally.</span></div><button class="switch" role="switch" id="mornCopies" aria-checked="${!!m.copies}" aria-label="Email customers bill copies" onclick="morningSet({copies: ${!m.copies}})"></button></div>
+    <div class="switchrow"><div class="txt"><b>Email payment reminders to customers</b><span class="small muted">Only those due a reminder that day, with an email address in Tally and no open promise to pay.</span></div><button class="switch" role="switch" id="mornRem" aria-checked="${!!m.remind}" aria-label="Email payment reminders" onclick="morningSet({remind: ${!m.remind}})"></button></div>
+    ${m.last_note ? `<p class="small muted">Last time: ${esc(m.last_note)}</p>` : ''}
+    <button class="btn sec" id="mornTest" style="align-self:flex-start" ${ready ? '' : 'disabled'} onclick="morningTest()">Send me a test summary now</button></div></section>`;
+}
+async function billMail(id) {
+  const r = await fetch('/api/books/billpdf?' + new URLSearchParams({company: S.company, id}), {method: 'POST'}).then(x => x.json()).catch(() => ({ok: false, message: 'Could not reach the app'}));
+  toast(r.ok ? 'Emailed a copy to ' + r.to : r.message);
+}
+async function morningSet(x) { S.morning = await post('/api/morning', x); render(); }
+async function morningTest() {
+  $('mornTest').disabled = true; $('mornTest').textContent = 'Reading Tally and sending…';
+  const r = await post('/api/morning', {action: 'test', company: S.company});
+  S.morning = r; toast(r.note || 'Done'); render();
+}
+// the owner's own email account, for reminders (reminders.go); the password never comes back to the screen
+function mailCard() {
+  if (CLOUD) return '';
+  if (!S.mail) { api('/api/mail').then(j => { S.mail = j; render(); }); return ''; }
+  const m = S.mail, e = S.mailEdit || !m.set;
+  return `<section><h2>Email for reminders</h2><div class="card">
+    ${m.set && !e ? `<p class="small">Reminders by email go from <b>${esc(m.user)}</b>${m.from ? ' as ' + esc(m.from) : ''}.</p><div class="btnrow"><button class="btn sec" id="mailTest" onclick="mailSave(true)">Send a test to myself</button><button class="btn sec" onclick="S.mailEdit=true;render()">Change</button><button class="btn sec" onclick="mailClear()">Stop using email</button></div>` :
+    `<p class="small muted">Send payment reminders from your own email, with the statement as a PDF. For Gmail: turn on 2-step verification, then make an "app password" at myaccount.google.com/apppasswords and type it here. It is kept only on this computer.</p>
+      <label class="field">Your email address<input id="mUser" value="${esc(m.user || '')}" autocapitalize="off" inputmode="email"></label>
+      <label class="field">App password<input id="mPass" type="password" placeholder="${m.set ? 'saved; type only to change' : ''}" autocomplete="new-password"></label>
+      <label class="field">Name customers see<input id="mFrom" value="${esc(m.from || S.dash.company)}"></label>
+      <details class="why"><summary>Server (not Gmail?)</summary><label class="field">Server<input id="mHost" value="${esc(m.host || 'smtp.gmail.com')}"></label><label class="field">Port<input id="mPort" inputmode="numeric" value="${esc(m.port || 587)}" style="max-width:120px"></label></details>
+      <div class="btnrow"><button class="btn" id="mailSave" onclick="mailSave(false)">Save</button>${m.set ? '<button class="btn sec" onclick="S.mailEdit=false;render()">Cancel</button>' : ''}</div>`}
+    ${S.mailMsg ? `<p class="small" style="font-weight:600">${esc(S.mailMsg)}</p>` : ''}</div></section>`;
+}
+async function mailSave(test) {
+  const body = test ? {test: true} : {host: ($('mHost') || {}).value || 'smtp.gmail.com', port: parseInt(($('mPort') || {}).value || '587', 10), user: $('mUser').value.trim(), pass: $('mPass').value, from: $('mFrom').value};
+  S.mailMsg = test ? 'Sending…' : ''; render();
+  const j = await post('/api/mail', body);
+  if (j.ok) { S.mail = j; S.mailEdit = false; S.mailMsg = test ? 'Test email sent. Check the inbox of ' + j.user + '.' : 'Saved.'; } else S.mailMsg = j.message || 'Could not save.';
+  render();
+}
+async function mailClear() { const j = await post('/api/mail', {clear: true}); S.mail = j; S.mailMsg = 'Email is off.'; render(); }
 function moreView() {
   const d = S.dash, p = d.proof;
   const sizes = [['normal', 'Normal'], ['large', 'Large'], ['xl', 'Extra large']];
@@ -1566,10 +2595,14 @@ function moreView() {
     <section><div><h2>Turn features on or off</h2><span class="small muted">Keep only what you need. Less on screen is easier.</span></div>
       <div class="list" style="display:block">${FEATURES.map(([k, n, s]) => `<div class="switchrow"><div class="txt"><b>${esc(n)}</b><span class="small muted">${esc(s)}</span></div><button class="switch" role="switch" aria-checked="${on(k)}" aria-label="${esc(n)}" onclick="toggleFeature('${k}')"></button></div>`).join('')}
       ${SOON.map(([n, s]) => `<div class="switchrow"><div class="txt"><b>${esc(n)}</b><span class="small muted">${esc(s)} · coming soon</span></div><button class="switch" role="switch" aria-checked="false" aria-label="${esc(n)}" disabled></button></div>`).join('')}</div></section>
+    ${langChips()}
     <section><h2>Text size</h2><div class="seg" role="group" aria-label="Text size">${sizes.map(([k, l]) => `<button class="chip" aria-pressed="${S.prefs.text_size === k}" onclick="setSize('${k}')">${l}</button>`).join('')}</div></section>
     ${S.dash.bank ? `<section><h2>For your bank</h2><div class="card"><p class="small muted">The monthly stock and debtor statement for your cash credit or overdraft, as on ${esc(S.dash.bank.as_on)}, with drawing power.</p><div class="btnrow"><button class="btn" onclick="go('bank')">Open the bank statement</button></div></div></section>` : ''}
     <section><h2>Interest rate on your borrowing</h2><div class="card"><label class="field">Used to show what stuck money costs you (% a year)<input type="text" inputmode="decimal" value="${esc(S.prefs.interest_rate || 12)}" onchange="setRate(this.value)" style="max-width:140px"></label></div></section>
     ${homeCard()}
+    ${CLOUD || SNAP ? '' : `<section><h2>What was done in the app</h2><div class="card"><p class="small muted">Every reading of Tally, settings changed, reminders and emails sent, notes, marks, backups and updates, newest first.</p><button class="btn sec" id="openActivity" style="align-self:flex-start" onclick='S.activity=null;openV("activity", {})'>See what was done</button></div></section>`}
+    ${mailCard()}
+    ${morningCard()}
     ${safetyCards()}
     ${removedCard()}
     <section><h2>What the app asks Tally</h2><div class="card">
@@ -1701,7 +2734,23 @@ function safetyCards() {
     <section><h2>Keep your Tally data safe</h2><div class="card">
       <p class="small"><b>This app cannot change your Tally data.</b> It only sends read requests; anything else is stopped before it leaves the app (see "What the app asks Tally" above). The worst it can do is make Tally slow for a moment while reading.</p>
       <p class="small"><b>Back up Tally in Tally itself</b>, especially before trying anything new: press <b>Alt+Y</b> (Data) &gt; <b>Backup</b>, choose the company (or All Items) and accept. Set where backups go with Alt+Y &gt; Data Path Configuration. Newer TallyPrime releases can also schedule backups automatically.</p>
+      ${tallyBackupHtml()}
     </div></section>`;
+}
+// how old Tally's newest backup is (tallybackup.go)
+function tallyBackupHtml() {
+  if (CLOUD || SNAP) return '';
+  if (!S.tbk) { api('/api/tallybackup').then(j => { S.tbk = j.backup || {}; render(); }); return ''; }
+  const t = S.tbk;
+  const say = t.found ? `<p id="tbkSay" style="font-weight:700;${t.days > 7 ? 'color:var(--red)' : 'color:var(--good)'}">Newest Tally backup: ${new Date(t.at).toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'})}, ${t.days === 0 ? 'today' : t.days === 1 ? 'yesterday' : t.days + ' days ago'}${t.days > 7 ? '. Back up today.' : '.'}</p><p class="small muted">${t.count} backup ${t.count === 1 ? 'file' : 'files'} in ${esc(t.dir)}${t.guessed ? ' (found by the app)' : ''}.</p>` : `<p id="tbkSay" class="small">${esc(t.note || '')}</p>`;
+  return `${say}<div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap"><label class="field" style="flex:1;min-width:220px">Folder where Tally's backups go<input type="text" id="tbkDir" value="${esc(t.guessed ? '' : t.dir || '')}" placeholder="for example D:\\Tally Backup"></label><button class="btn sec" id="tbkSave" onclick="tallyBackupSet()">Check this folder</button></div>`;
+}
+async function tallyBackupSet() { const r = await post('/api/tallybackup', {dir: $('tbkDir').value}); if (!r.ok) return toast(r.message); S.tbk = r.backup; render(); }
+function tallyBackupNote() {
+  if (CLOUD || SNAP) return '';
+  if (!S.tbk) { setTimeout(() => api('/api/tallybackup').then(j => { S.tbk = j.backup || {}; render(); }), 0); S.tbk = {loading: true}; return ''; }
+  if (!S.tbk.found || S.tbk.days <= 7) return '';
+  return `<section id="tbkHome"><div class="note bad">${svg('alert', 22)}<p><b>Tally was last backed up ${S.tbk.days} days ago.</b> In Tally press Alt+Y (Data) &gt; Backup today. If the computer stops working, everything since then is lost.</p></div></section>`;
 }
 async function updCheck() {
   if (SNAP) return toast('Not in the preview.');
@@ -1819,7 +2868,7 @@ function payHomeCard() {
     <button class="tile tilebtn" onclick="S.paySide='pay';S.payParty=null;go('payments')"><span class="l">To pay: overdue + this week</span><span class="v">${short(P.pay.overdue + P.pay.due_week)}</span><span class="s">cash and bank ${short(P.cash_bank)}</span></button>
   </div></section>`;
 }
-function paySide() { return S.paySide === 'pay' ? 'pay' : 'receive'; }
+function paySide() { return S.paySide === 'pay' && !(S.dash && S.dash.staff) ? 'pay' : 'receive'; }
 function payParty(name) { const p = S.dash.payments; return [...p.receive.parties, ...p.pay.parties].find(x => x.name === name); }
 function payOpen(name, side) { S.payParty = name; if (side) S.paySide = side; S.payAlloc = null; go('payments'); }
 
@@ -1827,6 +2876,7 @@ function paymentsView() {
   const P = S.dash.payments;
   if (!P) return header('Payments') + `<div class="wrap"><section><div class="note">${svg('alert', 22)}<p>Read Tally first.</p></div></section></div>`;
   if (S.payParty && payParty(S.payParty)) return payPartyView(payParty(S.payParty));
+  if (S.payRemind && !CLOUD) { if (!S.mail) api('/api/mail').then(j => { S.mail = j; render(); }); return remindView(); }
   const sideKey = paySide(), side = P[sideKey], recv = sideKey === 'receive';
 const seg = (k, label, s) => `<button class="segbtn ${sideKey === k ? 'on' : ''}" aria-pressed="${sideKey === k}"onclick="S.paySide='${k}';S.paySearch='';S.payShown={};render()"><span>${label}</span><b>${short(s.net)}</b></button>`;
   const q = (S.paySearch || '').trim().toLowerCase();
@@ -1843,7 +2893,9 @@ const seg = (k, label, s) => `<button class="segbtn ${sideKey === k ? 'on' : ''}
   const week = side.due_week + side.overdue;
   return header('Payments', 'Bills not yet paid, with their due dates') + `<div class="wrap">
     ${S.payNotice ? `<section><div class="note bad">${svg('alert', 22)}<p>${esc(S.payNotice)}</p></div></section>` : ''}
-    <section><div class="segrow">${seg('receive', 'To receive', P.receive)}${seg('pay', 'To pay', P.pay)}</div></section>
+    ${S.dash.staff ? '' : `<section><div class="segrow">${seg('receive', 'To receive', P.receive)}${seg('pay', 'To pay', P.pay)}</div></section>`}
+    ${recv ? remindCard() : ''}
+    <section><button class="btn sec" id="openForecast" onclick='openV("forecast", {})'>Cash for the next 90 days</button></section>
     <section><div class="tiles">
       ${tile(recv ? 'Customers owe you' : 'You owe suppliers', short(side.pending), side.bills + (side.bills === 1 ? ' bill' : ' bills') + (side.advance > 0 ? ' · advances ' + short(side.advance) : ''))}
       ${tile('Overdue', short(side.overdue - goneOver), side.late_bills + (side.late_bills === 1 ? ' bill past its due date' : ' bills past their due date') + (goneOver > 0 ? ` · ${short(goneOver)} removed, not counted` : ''), side.overdue - goneOver > 0 ? 't-red' : '')}
@@ -1862,10 +2914,91 @@ const seg = (k, label, s) => `<button class="segbtn ${sideKey === k ? 'on' : ''}
     ${payHelp(P)}
   </div>`;
 }
+function payRateEdit() { S.rateEdit = true; render(); }
+function payNotesCard(p) {
+  const nm = esc(JSON.stringify(p.name));
+  const note = n => `<div style="flex-wrap:wrap"><span class="name"><b>${esc(n.text || 'Promise to pay')}</b><span class="small muted">${payDate(n.written)}${n.promise ? ` · promised ${n.amount ? exact(n.amount) + ' ' : ''}by ${payDate(n.promise)}` : ''}${n.done ? ' · done' : ''}</span></span>
+    ${CLOUD ? '' : `<span class="amt"><button class="linkbtn" onclick='payPost({action:"note-done", party: ${nm}, id: ${ja(n.id)}})'>${n.done ? 'Not done' : n.promise ? 'Paid · done' : 'Done'}</button><br><button class="linkbtn" onclick='payPost({action:"note-delete", party: ${nm}, id: ${ja(n.id)}})'>Delete</button></span>`}</div>`;
+  const pr = p.promise;
+  return `<section class="card"><h2>Follow-up notes</h2>
+    ${pr ? `<p class="small" style="${p.promise_late ? 'color:var(--red);font-weight:700' : ''}">${p.promise_late ? 'Promise not kept: ' : 'Promised: '}${pr.amount ? exact(pr.amount) + ' ' : ''}by ${payDate(pr.promise)}.${p.promise_late ? '' : ' No reminder goes until then.'}</p>` : ''}
+    ${CLOUD ? '' : `<label class="field">What did they say?<textarea id="noteText" rows="2" placeholder="Spoke to Mr Sen. Will pay after Diwali."></textarea></label>
+    <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap"><label class="field" style="max-width:190px">Promised to pay by<input type="date" id="notePromise" min="${S.dash.today_iso}"></label><label class="field" style="max-width:170px">Amount (₹)<input type="text" id="noteAmt" inputmode="decimal"></label>
+      <button class="btn sec" id="noteSave" onclick='payPost({action:"note", party: ${nm}, text: $("noteText").value, promise: $("notePromise").value, amount: parseFloat(($("noteAmt").value || "0").replace(/,/g, "")) || 0}).then(ok => ok && toast("Saved"))'>Save note</button></div>`}
+    ${(p.notes || []).length ? `<div class="list" style="margin-top:10px">${p.notes.map(note).join('')}</div>` : ''}</section>`;
+}
+function payLimitCard(p) {
+  const from = {tally: 'from Tally', app: 'set here', 'app-none': 'none: you said no limit'}[p.limit_from] || 'none set';
+  const nm = esc(JSON.stringify(p.name));
+  return `<section class="card"><h2>Credit limit</h2>
+    <p class="small">${p.limit ? `Limit <b>${exact(p.limit)}</b> (${from}).` : `No limit (${from}).`} ${p.over_limit ? `<b style="color:var(--red)">Owes ${exact(p.over_limit)} more than the limit.</b>` : p.limit ? 'Within the limit.' : ''}</p>
+    <p class="small">Interest on late bills is worked out at ${S.dash.payments.late_rate}% a year.${CLOUD || S.rateEdit ? '' : ' <button class="linkbtn" id="rateEdit" onclick="payRateEdit()">Change</button>'}</p>
+    ${S.rateEdit && !CLOUD ? `<div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap"><label class="field" style="max-width:200px">% a year<input id="lateRate" inputmode="decimal" value="${S.dash.payments.late_rate}"></label><button class="btn sec" id="rateSave" onclick='payPost({action:"late_rate", rate: parseFloat($("lateRate").value)}).then(ok => { if (ok) { S.rateEdit = false; toast("Saved"); } })'>Save</button></div>` : ''}
+    ${p.stage ? `<p class="small">Reminder stage: <b>${esc(STAGES[p.stage])}</b>${p.reminded ? ` · last reminded ${payDate(p.reminded.date)} by ${esc(p.reminded.by === 'email' ? 'email' : 'WhatsApp')}` : ' · not reminded yet'}.</p>` : ''}
+    ${CLOUD ? '' : `<div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap"><label class="field" style="max-width:200px">Set a limit (₹)<input type="text" inputmode="decimal" id="payLimit" value="${p.limit_from === 'app' ? p.limit : ''}" placeholder="${p.limit || ''}"></label>
+      <button class="btn sec" id="paySaveLimit" onclick='payPost({action:"limit", party: ${nm}, limit: parseFloat(($("payLimit").value || "").replace(/,/g, ""))}).then(ok => ok && toast("Saved"))'>Save</button>
+      ${p.limit_from === 'app' || p.limit_from === 'app-none' ? `<button class="btn sec" onclick='payPost({action:"limit", party: ${nm}, limit: -1})'>Use Tally's limit</button>` : p.limit ? `<button class="btn sec" onclick='payPost({action:"limit", party: ${nm}, limit: 0})'>No limit</button>` : ''}</div>`}</section>`;
+}
+const STAGES = {soon: 'Due in the next 3 days', due: 'Due date passed', 7: '7 days late', 15: '15 days late', 30: '30 days or more late'};
+
+// ---- reminders to many customers (reminders.go) ----
+function remindList(all) {
+  const P = S.dash.payments, keep = notRemoved('party');
+  return P.receive.parties.filter(p => keep(p) && p.net >= 1 && (all ? p.stage : p.remind_today)).sort((a, b) => (STAGE_N[b.stage] - STAGE_N[a.stage]) || (b.net - a.net));
+}
+const STAGE_N = {soon: 1, due: 2, 7: 3, 15: 4, 30: 5};
+function remindCard() {
+  if (CLOUD) return '';
+  const list = remindList(false);
+  if (!list.length) return '';
+  return `<section><div class="note">${svg('alert', 22)}<p><b>${list.length} ${list.length === 1 ? 'customer is' : 'customers are'} due a reminder today</b>, ${inr(list.reduce((s, p) => s + p.net, 0))} in all. <button class="btn" id="openRemind" style="margin-top:8px" onclick="S.payRemind={pick:{}};render()">Send reminders</button></p></div></section>`;
+}
+function remindView() {
+  const P = S.dash.payments, R = S.payRemind, list = remindList(R.all);
+  list.forEach(p => { if (!(p.name in R.pick)) R.pick[p.name] = true; });
+  const picked = list.filter(p => R.pick[p.name]);
+  const mail = S.mail || {}, withEmail = picked.filter(p => p.email), withPhone = picked.filter(p => p.phone);
+  const row = p => `<label class="remrow"><input type="checkbox" ${R.pick[p.name] ? 'checked' : ''} onchange='S.payRemind.pick[${ja(p.name)}]=this.checked;render()'><span class="name"><b>${esc(p.name)}</b><span class="small muted">${esc(STAGES[p.stage] || '')}${p.reminded ? ' · last reminded ' + payDate(p.reminded.date) : ''}</span><span class="tiny">${p.phone ? '✓ mobile' : '✗ no mobile in Tally'} · ${p.email ? '✓ email' : '✗ no email in Tally'}${p.over_limit ? ' · <b style="color:var(--red)">above credit limit</b>' : ''}</span></span><span class="amt">${inr(p.net)}</span></label>`;
+  const next = R.wa && R.wa.list[R.wa.i];
+  return header('Reminders', 'Customers to remind today') + `<div class="wrap">
+    <section><div class="btnrow"><button class="btn sec" onclick="S.payRemind=null;render()">← Payments</button></div></section>
+    <section class="card"><h2>Pay by UPI</h2>${P.upi ? `<p class="small">Every reminder and statement shows a link and a code to pay <b>${esc(P.upi)}</b>${P.upi_name ? ' (' + esc(P.upi_name) + ')' : ''} by any UPI app. No fee: the money comes straight to you.</p><button class="linkbtn" onclick="S.payRemind.upiEdit=true;render()">Change</button>` : `<p class="small">Add your UPI ID, and every reminder carries a link and a code your customer can pay with in one tap. No fee: the money comes straight to your account.</p>`}
+      ${!P.upi || R.upiEdit ? `<div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap"><label class="field" style="max-width:240px">Your UPI ID<input id="upiId" value="${esc(P.upi || '')}" placeholder="sharmatea@okaxis" autocapitalize="off"></label><label class="field" style="max-width:240px">Name shown<input id="upiName" value="${esc(P.upi_name || S.dash.company)}"></label><button class="btn sec" id="saveUpi" onclick='payPost({action:"upi", upi: $("upiId").value, upi_name: $("upiName").value}).then(ok => { if (ok) { S.payRemind.upiEdit = false; toast("Saved"); } })'>Save</button></div>` : ''}</section>
+    <section><div class="chips"><button class="chip" aria-pressed="${!R.all}" onclick="S.payRemind.all=false;render()">Due a reminder today</button><button class="chip" aria-pressed="${!!R.all}" onclick="S.payRemind.all=true;render()">Everyone with dues</button></div></section>
+    <section><h2>${list.length} ${list.length === 1 ? 'customer' : 'customers'} · ${picked.length} chosen · ${inr(picked.reduce((s, p) => s + p.net, 0))}</h2>${list.length ? `<div class="list">${list.map(row).join('')}</div>` : '<p class="muted">Nobody needs a reminder today.</p>'}</section>
+    ${next ? `<section class="card"><p><b>WhatsApp ${R.wa.i + 1} of ${R.wa.list.length}:</b> ${esc(next)}</p><div class="btnrow"><a class="btn" id="waNext" href="${esc(payReminderLink(P.receive.parties.find(p => p.name === next)))}" target="_blank" rel="noopener" onclick="remindWAStep()">Open WhatsApp for ${esc(next)}</a><button class="btn sec" onclick="S.payRemind.wa=null;render()">Stop</button></div></section>` : ''}
+    <section><div class="btnrow">
+      <button class="btn" id="remindWA" ${withPhone.length ? '' : 'disabled'} onclick="remindWAStart()">WhatsApp one by one (${withPhone.length})</button>
+      <button class="btn" id="remindEmail" ${withEmail.length && mail.set ? '' : 'disabled'} onclick="remindEmail()">Send ${withEmail.length} by email</button></div>
+      <p class="small muted">WhatsApp opens each chat with the message ready; you press send. It allows no more than this without a paid business account. Email goes to all at once from your own account, with the statement as a PDF${P.upi ? ' and the code to pay' : ''}.${mail.set ? '' : ' <b>Set up email on More to send by email.</b>'}</p>
+      ${R.result ? `<div class="note">${svg('ok', 22)}<p>${esc(R.result)}</p></div>` : ''}</section>
+  </div>`;
+}
+function remindPicked() { const R = S.payRemind; return remindList(R.all).filter(p => R.pick[p.name]); }
+function remindWAStart() { S.payRemind.wa = {list: remindPicked().filter(p => p.phone).map(p => p.name), i: 0}; render(); }
+function remindWAStep() {
+  const R = S.payRemind, name = R.wa.list[R.wa.i];
+  post('/api/remind', {company: S.company, action: 'whatsapp', parties: [name]}).then(() => {
+    R.wa.i++; if (R.wa.i >= R.wa.list.length) { R.result = `WhatsApp opened for ${R.wa.list.length} ${R.wa.list.length === 1 ? 'customer' : 'customers'}.`; R.wa = null; }
+    return payReload();
+  });
+  return true;
+}
+function remindEmail() {
+  const R = S.payRemind, names = remindPicked().filter(p => p.email).map(p => p.name);
+  R.result = 'Sending ' + names.length + ' emails…'; render();
+  post('/api/remind', {company: S.company, action: 'email', parties: names}).then(j => {
+    if (!j.ok) { R.result = j.message; return render(); }
+    const bad = j.results.filter(x => !x.ok);
+    R.result = `${j.sent} ${j.sent === 1 ? 'email' : 'emails'} sent.` + (bad.length ? ' Not sent: ' + bad.map(x => x.party + ' (' + x.error + ')').join('; ') : '');
+    return payReload();
+  });
+}
+function payReload() { return api('/api/payments?company=' + encodeURIComponent(S.company)).then(j => { if (j.ok) S.dash.payments = j.payments; render(); }); }
 function payRow(p, recv) {
   const late = p.overdue > 0;
   const sub = late ? `${p.bills.filter(b => b.late > 0).length} late, oldest ${p.oldest_late} days` + (p.overdue < p.pending ? ` · total ${inr(p.pending)}` : '') : (p.next_due ? 'next due ' + payDate(p.next_due) : '');
-  return `<div><span class="name"><b><button class="linkname" onclick='payOpen(${esc(JSON.stringify(p.name))})'>${esc(p.name)}</button></b><span class="small muted">${sub}</span>${p.diff ? `<span class="tag t-red">differs from Tally</span>` : ''}${late ? remBtn('party', p.name, 'Remove · money stuck, stop showing') : ''}</span>
+  return `<div><span class="name"><b><button class="linkname" onclick='payOpen(${esc(JSON.stringify(p.name))})'>${esc(p.name)}</button></b><span class="small muted">${sub}</span>${p.diff ? `<span class="tag t-red">differs from Tally</span>` : ''}${p.over_limit ? `<span class="tag t-red">${esc('Above credit limit by ' + inr(p.over_limit))}</span>` : ''}${p.promise ? `<span class="tag ${p.promise_late ? 't-red' : 't-blue'}">${esc((p.promise_late ? 'Promise not kept: ' : 'Promised ') + (p.promise.amount ? inr(p.promise.amount) + ' ' : '') + 'by ' + payDate(p.promise.promise))}</span>` : ''}${late ? remBtn('party', p.name, 'Remove · money stuck, stop showing') : ''}</span>
     <span class="amt">${inr(late ? p.overdue : p.pending)}${recv && late ? `<br><a class="small" href="#" target="_blank" rel="noopener" onclick='return payWA(this, ${esc(JSON.stringify(p.name))})'>WhatsApp</a>` : ''}</span></div>`;
 }
 function payCalendar(side, recv) {
@@ -1897,11 +3030,19 @@ function payWA(a, name) {
   a.href = payReminderLink(p);
   return true;
 }
+// UPI: the link every UPI app opens, and the public page that shows its code
+const upiEnc = s => encodeURIComponent(s).replace(/[!'()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+function upiLink(amount, note) {
+  const P = S.dash.payments; if (!P || !P.upi) return '';
+  return `upi://pay?pa=${P.upi}${P.upi_name ? '&pn=' + upiEnc(P.upi_name.slice(0, 40)) : ''}${amount >= 1 ? '&am=' + amount.toFixed(2) : ''}&cu=INR${note ? '&tn=' + upiEnc(note.slice(0, 60)) : ''}`;
+}
+function payPage(amount, note) { const l = upiLink(amount, note), pg = S.dash.payments.pay_page; return l && pg ? pg + '#' + l.slice('upi://pay?'.length) : ''; }
 function payReminderLink(p) {
   const late = p.bills.filter(b => b.late >= 0), list = late.length ? late : p.bills;
   const co = S.dash.company, bank = S.pfData && S.pfData.seller && S.pfData.seller.bank;
   const lines = list.slice(0, 12).map(b => `• ${b.opening ? b.name : b.name + ' dated ' + payDate(b.date)}: ${exact(b.balance)}${b.late > 0 ? ' (due ' + payDate(b.due) + ')' : ''}`).join('\n');
-  const text = `Namaste ${p.name},\nA gentle reminder from ${co}. Pending:\n${lines}${list.length > 12 ? '\n• and ' + (list.length - 12) + ' more' : ''}\n\nTotal due: ${exact(list.reduce((s, b) => s + b.balance, 0))}${p.pending > list.reduce((s, b) => s + b.balance, 0) + 0.5 ? ' (all bills: ' + exact(p.pending) + ')' : ''}\nKindly arrange the payment.${bank ? '\n\nBank details:\n' + bank : ''}\nThank you.`;
+  const P = S.dash.payments, upi = P && P.upi;
+  const text = `Namaste ${p.name},\nA gentle reminder from ${co}. Pending:\n${lines}${list.length > 12 ? '\n• and ' + (list.length - 12) + ' more' : ''}\n\nTotal due: ${exact(list.reduce((s, b) => s + b.balance, 0))}${p.pending > list.reduce((s, b) => s + b.balance, 0) + 0.5 ? ' (all bills: ' + exact(p.pending) + ')' : ''}\nKindly arrange the payment.${upi ? '\n\nPay by UPI to ' + upi + (payPage(p.net, 'Bills of ' + p.name) ? ':\n' + payPage(p.net, 'Bills of ' + p.name) : '') : ''}${bank ? '\n\nBank details:\n' + bank : ''}\nThank you.`;
   return waLink(p.phone, text);
 }
 
@@ -1910,15 +3051,18 @@ function payPartyView(p) {
   const tie = !p.diff;
   const allocFor = S.payAlloc && p.payments.find(x => x.id === S.payAlloc);
   return header(p.name, recv ? 'Bills to receive' : 'Bills to pay') + `<div class="wrap">
-    <section><div class="btnrow"><button class="btn sec" onclick="S.payParty=null;S.payAlloc=null;render()">← All ${recv ? 'customers' : 'suppliers'}</button><button class="btn sec" onclick='openLed(${ja(p.name)})'>Ledger statement</button></div>${isRemoved('party', p.name) ? `<p class="small">Removed from the lists. <button class="linkbtn" onclick='bringBack("party", ${ja(p.name)})'>Bring back</button></p>` : `<p>${remBtn('party', p.name, 'Remove from the lists · money stuck, stop showing')}</p>`}</section>
+    <section><div class="btnrow"><button class="btn sec" onclick="S.payParty=null;S.payAlloc=null;render()">← All ${recv ? 'customers' : 'suppliers'}</button><button class="btn sec" onclick='openLed(${ja(p.name)})'>Ledger statement</button>${CLOUD ? '' : `<a class="btn sec" id="confirmOne" href="/api/books/confirm?${esc(new URLSearchParams({company: S.company, name: p.name, date: S.dash.today_iso}).toString())}" download>Balance confirmation letter</a>`}</div>${isRemoved('party', p.name) ? `<p class="small">Removed from the lists. <button class="linkbtn" onclick='bringBack("party", ${ja(p.name)})'>Bring back</button></p>` : `<p>${remBtn('party', p.name, 'Remove from the lists · money stuck, stop showing')}</p>`}</section>
     <section><div class="tiles">
       ${tile('Pending', short(p.pending), p.bills.length + (p.bills.length === 1 ? ' bill' : ' bills'))}
       ${tile('Overdue', short(p.overdue), p.oldest_late ? 'oldest ' + p.oldest_late + ' days late' : 'none late', p.overdue > 0 ? 't-red' : '')}
       ${p.advance > 0 ? tile('Advance', short(p.advance), 'waiting for the next bill') : ''}
       ${p.avg_paid_in ? tile('Bills took to clear', p.avg_paid_in + ' days', 'average of the last 10, oldest first') : ''}
+      ${recv && p.interest ? tile('Interest on late bills', short(p.interest), `at ${S.dash.payments.late_rate}% a year`) : ''}
     </div>
     <p class="small" style="${tie ? '' : 'color:var(--red);font-weight:600'}">${tie ? svg('ok', 16) + ` Matches Tally's balance: ${exact(p.tally)}.` : `Tally's balance is ${exact(p.tally)}; the bills here add up to ${exact(p.net)}. Some entry for this party could not be read: check it in Tally and tell Dheer Works.`}</p>
     ${recv && p.overdue > 0 ? `<div class="btnrow"><a class="btn" id="payRemind" href="${esc(payReminderLink(p))}" target="_blank" rel="noopener">Send reminder on WhatsApp</a>${p.phone ? `<a class="btn sec" href="tel:+${esc(p.phone)}">Call ${esc(showPhone(p.phone))}</a>` : ''}</div>` : ''}</section>
+    ${recv ? payNotesCard(p) : ''}
+    ${recv ? payLimitCard(p) : ''}
     <section class="card"><h2>Credit days</h2>
       <p class="small">Bills without their own date are due <b>${p.days} days</b> after the bill (${esc(DUE_FROM[p.days_from])}).</p>
       <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap"><label class="field" style="max-width:160px">Change to (days)<input type="text" inputmode="numeric" id="payDays" value="${p.days_from === 'app-party' ? p.days : ''}" placeholder="${p.days}"></label>
@@ -1935,7 +3079,7 @@ function payPartyView(p) {
 function payBillRow(p, b) {
   const id = 'due-' + b.id.replace(/[^a-zA-Z0-9]/g, '_');
   const vid = b.opening ? '' : b.id.split('|').slice(0, -2).join('|');
-  return `<div style="flex-wrap:wrap"><span class="name"><b>${vid ? `<button class="linkname" onclick='openVch(${ja(vid)})'>${esc(b.name)}</button>` : esc(b.name)}</b><span class="small muted">${b.opening ? 'carried in' : payDate(b.date)} · bill ${exact(b.amount)}${b.paid > 0 ? ' · paid ' + exact(b.paid) : ''}</span></span><span class="amt">${exact(b.balance)}</span>
+  return `<div style="flex-wrap:wrap"><span class="name"><b>${vid ? `<button class="linkname" onclick='openVch(${ja(vid)})'>${esc(b.name)}</button>` : esc(b.name)}</b><span class="small muted">${b.opening ? 'carried in' : payDate(b.date)} · bill ${exact(b.amount)}${b.paid > 0 ? ' · paid ' + exact(b.paid) : ''}${b.interest ? ' · interest ' + exact(b.interest) : ''}</span></span><span class="amt">${exact(b.balance)}</span>
     <div style="flex-basis:100%;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
       <label class="small" for="${id}">Due</label><input type="date" id="${id}" value="${b.due}" style="max-width:180px;min-height:44px" onchange='payPost({action:"due", bill: ${esc(JSON.stringify(b.id))}, date: this.value})'>
       <span class="small">${lateText(b)} · <span class="muted">${esc(DUE_FROM[b.due_from])}${b.due_note ? ' (' + esc(b.due_note) + ')' : ''}</span>${b.due_from === 'app' ? ` <button class="linkbtn" onclick='payPost({action:"due", bill: ${esc(JSON.stringify(b.id))}, date: ""})'>undo</button>` : ''}</span>
@@ -2315,6 +3459,11 @@ function confirmCancel() {
   if (S.pfConfirm && t - S.pfConfirm < 6000) { S.pfConfirm = 0; return true; }
   S.pfConfirm = t; toast('Tap "Cancel it" again to cancel this pro forma'); return false;
 }
+// a UPI code on the pro forma, for its total, when the owner gave a UPI ID on Payments
+function pfUpi(p) {
+  const t = +p.total, l = !CLOUD && S.dash && S.dash.payments && t >= 1 ? upiLink(t, 'Pro forma ' + (p.number || '')) : '';
+  return l ? `<div class="pfupi" style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><img src="/api/qr?text=${encodeURIComponent(l)}" alt="UPI code to pay" width="110" height="110"><div><div class="pflabel">Scan to pay by UPI</div><div>${esc(S.dash.payments.upi)}</div></div></div>` : '';
+}
 function pfSheet(p) {
   const s = S.pfData.seller, till = addDays(p.date, p.valid_days);
   const sc = stateCode(p.seller_state), bc = stateCode(p.state);
@@ -2336,7 +3485,7 @@ function pfSheet(p) {
         ${p.round_off ? `<tr><td>Round off</td><td class="num">${money(p.round_off)}</td></tr>` : ''}<tr class="grand"><td>Total</td><td class="num">${money(p.total)}</td></tr></table></div>
     <div class="pfwords">Amount in words: <b>${esc(p.in_words)}</b></div>
     ${p.notes ? `<div class="pfnote">${esc(p.notes).replace(/\n/g, '<br>')}</div>` : ''}
-    <div class="pffoot"><div>${s.bank ? `<div class="pflabel">To pay</div><div>${esc(s.bank).replace(/\n/g, '<br>')}</div>` : ''}${s.terms ? `<div class="pflabel" style="margin-top:8px">Terms</div><div>${esc(s.terms).replace(/\n/g, '<br>')}</div>` : ''}</div>
+    <div class="pffoot"><div>${pfUpi(p)}${s.bank ? `<div class="pflabel">To pay</div><div>${esc(s.bank).replace(/\n/g, '<br>')}</div>` : ''}${s.terms ? `<div class="pflabel" style="margin-top:8px">Terms</div><div>${esc(s.terms).replace(/\n/g, '<br>')}</div>` : ''}</div>
       <div class="pfsign">For ${esc(s.name)}<br><br><br>Authorised signatory</div></div>
     <div class="pfsmall">This is a pro forma invoice, not a tax invoice. No GST is charged until the tax invoice is issued.${p.by ? ' Made by ' + esc(p.by) + '.' : ''}</div>
   </div>`;

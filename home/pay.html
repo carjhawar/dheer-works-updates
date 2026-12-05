@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Pay by UPI</title>
+<style>
+  :root { --ink: #101828; --muted: #475467; --green: #166534; --line: #D0D5DD; --bg: #F6F7F5; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 18px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  main { max-width: 460px; margin: 0 auto; padding: 24px 18px 40px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 22px; text-align: center; }
+  h1 { font-size: 1.3rem; margin: 0 0 6px; }
+  .amt { font-size: 2.4rem; font-weight: 800; margin: 6px 0; }
+  .muted { color: var(--muted); font-size: .95rem; }
+  .btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; border: 0; border-radius: 14px; background: var(--green); color: #fff; font-family: inherit; font-size: 1.15rem; font-weight: 700; text-decoration: none; margin: 18px 0 10px; cursor: pointer; }
+  .sec { background: #fff; color: var(--ink); border: 1px solid var(--line); font-weight: 600; }
+  svg { width: 240px; height: 240px; margin: 8px auto; display: block; }
+  .bad { color: #B42318; font-weight: 700; }
+</style>
+</head>
+<body>
+<main id="m"><div class="card"><p>Opening…</p></div></main>
+<script>
+// A page that only shows what is in its own link (after the #): the UPI ID,
+// name, amount and note. It keeps nothing and sends nothing anywhere. The QR
+// code is drawn here (the same method as the Dheer Works program), without
+// any outside script, so nobody else can change where the money goes.
+const EC = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26], NB = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5], TOT = [0, 26, 44, 70, 100, 134, 172, 196, 242, 292, 346];
+const AL = [[], [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
+function gmul(x, y) { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z & 255; }
+function rsDiv(d) { const r = new Array(d).fill(0); r[d - 1] = 1; let root = 1; for (let i = 0; i < d; i++) { for (let j = 0; j < d; j++) { r[j] = gmul(r[j], root); if (j + 1 < d) r[j] ^= r[j + 1]; } root = gmul(root, 2); } return r; }
+function rsRem(data, div) { const r = new Array(div.length).fill(0); for (const b of data) { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => r[i] ^= gmul(c, f)); } return r; }
+function qr(text) {
+  const data = Array.from(new TextEncoder().encode(text));
+  let ver = 0;
+  for (let v = 1; v <= 10; v++) { const cb = v >= 10 ? 16 : 8; if (4 + cb + 8 * data.length <= (TOT[v] - EC[v] * NB[v]) * 8) { ver = v; break; } }
+  if (!ver) return null;
+  const cap = TOT[ver] - EC[ver] * NB[ver], bits = [];
+  const put = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >>> i) & 1); };
+  put(4, 4); put(data.length, ver >= 10 ? 16 : 8); data.forEach(b => put(b, 8));
+  for (let i = 0; i < 4 && bits.length < cap * 8; i++) bits.push(0);
+  while (bits.length % 8) bits.push(0);
+  for (let pad = 0xEC; bits.length < cap * 8; pad ^= 0xEC ^ 0x11) put(pad, 8);
+  const cw = []; for (let i = 0; i < cap; i++) { let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i * 8 + j]; cw.push(b); }
+  const nb = NB[ver], ecl = EC[ver], raw = TOT[ver], short = nb - raw % nb, sl = Math.floor(raw / nb), div = rsDiv(ecl), blocks = [];
+  for (let i = 0, k = 0; i < nb; i++) { const n = sl - ecl + (i >= short ? 1 : 0), dat = cw.slice(k, k + n); k += n; const b = dat.slice(); if (i < short) b.push(0); blocks.push(b.concat(rsRem(dat, div))); }
+  const all = []; for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== sl - ecl || j >= short) all.push(b[i]); });
+  const n = ver * 4 + 17, dark = [], fn = [];
+  for (let i = 0; i < n; i++) { dark.push(new Array(n).fill(false)); fn.push(new Array(n).fill(false)); }
+  const set = (x, y, d) => { dark[y][x] = d; fn[y][x] = true; };
+  for (let i = 0; i < n; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  const finder = (cx, cy) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const x = cx + dx, y = cy + dy; if (x < 0 || y < 0 || x >= n || y >= n) continue; const d = Math.max(Math.abs(dx), Math.abs(dy)); set(x, y, d !== 2 && d !== 4); } };
+  finder(3, 3); finder(n - 4, 3); finder(3, n - 4);
+  const pos = AL[ver];
+  pos.forEach((a, i) => pos.forEach((b, j) => { if ((i === 0 && j === 0) || (i === 0 && j === pos.length - 1) || (i === pos.length - 1 && j === 0)) return; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(a + dx, b + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1); }));
+  const format = m => { const data = m; let rem = data; for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537); const bits = ((data << 10) | rem) ^ 0x5412, bit = i => ((bits >>> i) & 1) === 1;
+    for (let i = 0; i <= 5; i++) set(8, i, bit(i)); set(8, 7, bit(6)); set(8, 8, bit(7)); set(7, 8, bit(8)); for (let i = 9; i < 15; i++) set(14 - i, 8, bit(i));
+    for (let i = 0; i < 8; i++) set(n - 1 - i, 8, bit(i)); for (let i = 8; i < 15; i++) set(8, n - 15 + i, bit(i)); set(8, n - 8, true); };
+  format(0);
+  if (ver >= 7) { let rem = ver; for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1F25); const b = (ver << 12) | rem; for (let i = 0; i < 18; i++) { const d = ((b >>> i) & 1) === 1, a = n - 11 + i % 3, c = Math.floor(i / 3); set(a, c, d); set(c, a, d); } }
+  let i = 0;
+  for (let right = n - 1; right >= 1; right -= 2) { if (right === 6) right = 5; for (let vert = 0; vert < n; vert++) for (let j = 0; j < 2; j++) { const x = right - j, y = ((right + 1) & 2) === 0 ? n - 1 - vert : vert; if (!fn[y][x] && i < all.length * 8) { dark[y][x] = ((all[i >>> 3] >>> (7 - (i & 7))) & 1) === 1; i++; } } }
+  const mask = m => { for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let inv; switch (m) { case 0: inv = (x + y) % 2 === 0; break; case 1: inv = y % 2 === 0; break; case 2: inv = x % 3 === 0; break; case 3: inv = (x + y) % 3 === 0; break; case 4: inv = (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0; break; case 5: inv = x * y % 2 + x * y % 3 === 0; break; case 6: inv = (x * y % 2 + x * y % 3) % 2 === 0; break; default: inv = ((x + y) % 2 + x * y % 3) % 2 === 0; } if (inv && !fn[y][x]) dark[y][x] = !dark[y][x]; } };
+  const penalty = () => { let p = 0; const at = (x, y, c) => c ? dark[x][y] : dark[y][x];
+    for (const c of [false, true]) for (let y = 0; y < n; y++) { let run = 1; for (let x = 1; x <= n; x++) { if (x < n && at(x, y, c) === at(x - 1, y, c)) { run++; continue; } if (run >= 5) p += 3 + run - 5; run = 1; }
+      for (let x = 0; x + 11 <= n; x++) { let s = ''; for (let k = 0; k < 11; k++) s += at(x + k, y, c) ? '1' : '0'; if (s === '10111010000' || s === '00001011101') p += 40; } }
+    let dk = 0; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { if (dark[y][x]) dk++; if (x + 1 < n && y + 1 < n && dark[y][x] === dark[y][x + 1] && dark[y][x] === dark[y + 1][x] && dark[y][x] === dark[y + 1][x + 1]) p += 3; }
+    return p + 10 * Math.floor(Math.abs(Math.floor(dk * 100 / (n * n)) - 50) / 5); };
+  let best = 0, bp = -1;
+  for (let m = 0; m < 8; m++) { mask(m); format(m); const p = penalty(); if (bp < 0 || p < bp) { best = m; bp = p; } mask(m); }
+  mask(best); format(best);
+  let d = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (dark[y][x]) d += `M${x + 4} ${y + 4}h1v1h-1z`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n + 8} ${n + 8}" shape-rendering="crispEdges" role="img" aria-label="UPI code to scan"><rect width="${n + 8}" height="${n + 8}" fill="#fff"/><path fill="#000" d="${d}"/></svg>`;
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+function show() {
+  const q = new URLSearchParams(location.hash.slice(1)), pa = q.get('pa') || '', pn = q.get('pn') || '', am = parseFloat(q.get('am') || '0'), tn = q.get('tn') || '';
+  const m = document.getElementById('m');
+  if (!/^[A-Za-z0-9._-]{2,}@[A-Za-z0-9.-]+$/.test(pa)) { m.innerHTML = '<div class="card"><p class="bad">This payment link is not complete. Ask the sender for a new one.</p></div>'; return; }
+  const enc = s => encodeURIComponent(s).replace(/[!'()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+  const link = `upi://pay?pa=${pa}${pn ? '&pn=' + enc(pn) : ''}${am >= 1 ? '&am=' + am.toFixed(2) : ''}&cu=INR${tn ? '&tn=' + enc(tn) : ''}`;
+  const amt = am >= 1 ? '₹' + am.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : '';
+  m.innerHTML = `<div class="card"><h1>Pay ${pn ? esc(pn) : esc(pa)}</h1>${amt ? `<div class="amt">${amt}</div>` : ''}${tn ? `<p class="muted">${esc(tn)}</p>` : ''}
+    <a class="btn" href="${esc(link)}">Pay with a UPI app</a>
+    <p class="muted">Or scan this with any UPI app on another phone:</p>${qr(link) || ''}
+    <p>UPI ID: <b>${esc(pa)}</b></p><button class="btn sec" onclick="navigator.clipboard && navigator.clipboard.writeText('${esc(pa)}').then(() => this.textContent = 'Copied')">Copy UPI ID</button>
+    <p class="muted">Check the name in your UPI app before you pay. This page keeps nothing: everything shown is in the link you opened.</p></div>`;
+}
+window.addEventListener('hashchange', show);
+show();
+</script>
+</body>
+</html>
