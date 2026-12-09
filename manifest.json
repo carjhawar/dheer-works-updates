@@ -1,10 +1,10 @@
 {
- "version": "0.21.0",
+ "version": "0.21.1",
  "released": "2026-12-09",
- "notes": "Excel laid out like Tally to check figures; credit days and limits for all parties from one Excel file; Remove asks first and can be put back",
+ "notes": "Sort any list: Payments, Customers and every other list by name, amount or date",
  "windows_amd64": {
-  "url": "https://raw.githubusercontent.com/carjhawar/dheer-works-updates/main/DheerWorks-0.21.0.exe",
-  "sha256": "5690bf8ed8343a1ef11f25910d90b9dfae1e6fd0964ce5b0b3815adc783eb85b",
-  "size": 10187776
+  "url": "https://raw.githubusercontent.com/carjhawar/dheer-works-updates/main/DheerWorks-0.21.1.exe",
+  "sha256": "983f8f3ab5141d7bba9c563f47d2fd0dc6660b88bd47b0ba9aa21fd4117b64c9",
+  "size": 10194432
  }
 }

@@ -141,6 +141,8 @@
   .tallyscr .tkv { display: grid; grid-template-columns: minmax(180px, 1fr) 1fr; padding: 3px 10px; }
   .tallyscr .hi, .tallyscr td.hi, .tallyscr th.hi { background: #ffe066; font-weight: 700; }
   .tallyscr table { width: 100%; border-collapse: collapse; } .tallyscr th, .tallyscr td { padding: 4px 8px; text-align: left; border-bottom: 1px solid #d9cf9e; }
+  .sortbar { display: inline-flex; align-items: center; gap: 8px; font-size: .9rem; font-weight: 600; margin: 4px 0 8px; }
+  .sortbar select { width: auto; min-height: 44px; border-radius: 10px; padding: 0 10px; font-size: .95rem; }
   dialog.ask { border: 0; border-radius: 16px; padding: 22px; max-width: 460px; width: calc(100% - 32px); background: var(--card, #fff); color: var(--ink); box-shadow: 0 12px 40px rgba(0,0,0,.25); }
   dialog.ask::backdrop { background: rgba(0,0,0,.45); }
   dialog.ask h3 { margin: 0 0 8px; font-size: 1.2rem; }
@@ -254,7 +256,7 @@
 </div></div>
 <div class="toast hidden" id="toast"></div>
 
-<script>window.DW_CLOUD = {"url": "https://zqfbirlmksbpalkvxqka.supabase.co", "key": "sb_publishable_Zt2pp-RgZf60h0RSe9ZOsA_xAezRkWf", "version": "0.21.0"};</script>
+<script>window.DW_CLOUD = {"url": "https://zqfbirlmksbpalkvxqka.supabase.co", "key": "sb_publishable_Zt2pp-RgZf60h0RSe9ZOsA_xAezRkWf", "version": "0.21.1"};</script>
 <script src="wasm_exec.js"></script>
 <script>
 const ICON = {
@@ -725,7 +727,7 @@ function tapAttrs(js) { return `class="tap" role="button" tabindex="0" onclick='
 function sumRow(label, value, strong) { return `<div><span class="name">${strong ? `<b>${esc(label)}</b>` : esc(label)}</span><span class="amt" style="text-align:right;${strong ? 'font-size:1.15rem' : ''}">${value}</span></div>`; }
 function tiesHtml(ties) {
   if (!ties || !ties.length) return '';
-  return `<section><h2>Checked against Tally</h2><div class="list">${ties.map(t => `<div style="flex-wrap:wrap"><span class="name"><b style="color:${t.ok ? 'var(--good)' : 'var(--red)'}">${t.ok ? '✓ Agrees' : '✗ Does not agree'}</b><span class="small">${esc(t.label)}</span>${t.note ? `<span class="tiny muted">${esc(t.note)}</span>` : ''}</span><span class="amt small" style="text-align:right">App ${exact(t.ours)}<br>Tally ${exact(t.tallys)}${t.ok ? '' : `<br><span style="color:var(--red)">Difference ${exact(t.ours - t.tallys)}</span>`}</span></div>`).join('')}</div></section>`;
+  return `<section><h2>Checked against Tally</h2><div class="list" data-nosort>${ties.map(t => `<div style="flex-wrap:wrap"><span class="name"><b style="color:${t.ok ? 'var(--good)' : 'var(--red)'}">${t.ok ? '✓ Agrees' : '✗ Does not agree'}</b><span class="small">${esc(t.label)}</span>${t.note ? `<span class="tiny muted">${esc(t.note)}</span>` : ''}</span><span class="amt small" style="text-align:right">App ${exact(t.ours)}<br>Tally ${exact(t.tallys)}${t.ok ? '' : `<br><span style="color:var(--red)">Difference ${exact(t.ours - t.tallys)}</span>`}</span></div>`).join('')}</div></section>`;
 }
 function notesHtml(notes) { return (notes || []).length ? `<section>${notes.map(n => `<p class="small muted">${esc(n)}</p>`).join('')}</section>` : ''; }
 function waitHtml(c) {
@@ -738,9 +740,74 @@ function xhead(title, sub) {
 }
 // a long list: the first 100, then a button for more
 function paged(key, rows, fn, first) {
+  rows = sortRows(key, rows, fn);
   const t = topV(), n = (t && t.shown[key]) || first || 100, left = rows.length - n;
   LISTS[key] = {rows, fn, n: Math.min(n, rows.length)}; // so that "Save or send" takes every row, not only those shown
   return rows.slice(0, n).map(fn).join('') + `<template data-list="${esc(key)}"></template>` + (left > 0 ? `<div class="more"><button class="btn sec" onclick="showMore('${key}', ${n + 200})">Show ${Math.min(200, left)} more <span class="small">(${left.toLocaleString('en-IN')} not shown)</span></button></div>` : '');
+}
+// ---- Sorting. Payments and Customers have their own choices; every other list on any screen gets a
+// "Sort" box (name, amount, date) that sorts all its rows, not only those shown.
+function sortSel(id, cur, opts, onch) {
+  return `<label class="sortbar noprint" data-keep>Sort <select id="${id}" onchange="${onch}">${opts.map(([v, l]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
+}
+const MON = {jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11};
+function textDate(t) { // the first date written in a row: 25 Jun 2026, 25-Jun-2026, 2026-06-25, 25/06/2026
+  let m = t.match(/\b(\d{1,2})[ -](jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[ -,]+(\d{4})\b/i);
+  if (m) return Date.UTC(+m[3], MON[m[2].toLowerCase()], +m[1]);
+  if ((m = t.match(/\b(\d{4})-(\d{2})-(\d{2})\b/))) return Date.UTC(+m[1], +m[2] - 1, +m[3]);
+  if ((m = t.match(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/))) return Date.UTC(+m[3], +m[2] - 1, +m[1]);
+  return null;
+}
+function rowKeys(el) {
+  const c = shareCells(el), n = shareNum(c[2]);
+  return {name: (c[0] || '').toLowerCase(), amt: n ? Math.abs(n.n) : null, date: textDate(el.textContent || '')};
+}
+const SORTS = [['', 'As shown'], ['name', 'Name A to Z'], ['name-', 'Name Z to A'], ['amt-', 'Amount: biggest first'], ['amt', 'Amount: smallest first'], ['date-', 'Date: newest first'], ['date', 'Date: oldest first']];
+function sortKeyed(list, mode) { // list of {k: rowKeys}; blanks go last
+  if (!mode) return list;
+  const f = mode.replace('-', ''), down = mode.endsWith('-');
+  return list.slice().sort((a, b) => {
+    const x = a.k[f], y = b.k[f];
+    if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
+    const r = f === 'name' ? x.localeCompare(y) : x - y;
+    return down ? -r : r;
+  });
+}
+const sortTmp = () => sortTmp.el || (sortTmp.el = document.createElement('div'));
+function sortRows(key, rows, fn) { // a long list's rows, sorted on what each row shows
+  const mode = (S.sorts || {})['p:' + key];
+  if (!mode) return rows;
+  const t = sortTmp();
+  return sortKeyed(rows.map(r => { t.innerHTML = fn(r); return {r, k: t.firstElementChild ? rowKeys(t.firstElementChild) : {}}; }), mode).map(x => x.r);
+}
+function setSort(id, mode) { S.sorts = Object.assign({}, S.sorts || {}, {[id]: mode}); render(); }
+// after each render: a Sort box above every list of 3 rows or more that has none of its own
+function addSorts() {
+  const page = $('page');
+  let i = 0;
+  page.querySelectorAll('.list').forEach(L => {
+    if (L.closest('#shareBar, .removed, #termsCard, #partyPreview, [data-nosort], .ask') || L.parentElement.closest('.list')) return;
+    const idx = i++;
+    const kids = [...L.children], tpl = kids.find(k => k.tagName === 'TEMPLATE' && k.dataset.list);
+    const rows = kids.filter(k => k.tagName === 'DIV' && !k.classList.contains('more'));
+    const total = tpl && LISTS[tpl.dataset.list] ? LISTS[tpl.dataset.list].rows.length : rows.length;
+    if (total < 3) return;
+    if (!tpl && rows.some(r => /^(total|grand total|opening|closing|net |balance|gross )/i.test(shareCells(r)[0] || ''))) return; // a statement with totals keeps its order
+    const id = tpl ? 'p:' + tpl.dataset.list : shareKey() + ':' + idx, mode = (S.sorts || {})[id] || '';
+    if (!tpl && mode) { // a short list: sort it on the page
+      const keyed = sortKeyed(rows.map(r => ({r, k: rowKeys(r)})), mode);
+      const after = kids.filter(k => !rows.includes(k));
+      keyed.forEach(x => L.insertBefore(x.r, after[0] || null));
+    }
+    const sample = rows.slice(0, 12).map(rowKeys);
+    const opts = SORTS.filter(([v]) => !v.startsWith('date') || sample.some(k => k.date != null)).filter(([v]) => !v.startsWith('amt') || sample.some(k => k.amt != null));
+    const box = document.createElement('div');
+    box.innerHTML = sortSel('', mode, opts, '');
+    const sel = box.querySelector('select');
+    sel.setAttribute('aria-label', 'Sort this list');
+    sel.onchange = () => setSort(id, sel.value);
+    L.parentElement.insertBefore(box.firstElementChild, L);
+  });
 }
 // ---- Save or send any list on the screen: an Excel file, a WhatsApp message, print or PDF ----
 const LISTS = {};
@@ -1004,7 +1071,7 @@ function stmtV(p) {
   if (!d) return xhead(title) + `<div class="wrap">${stmtChips(p)}${waitHtml(c)}</div>`;
   const res = d.result ? `<section class="card"><span class="small muted">${esc(d.result.label)}</span><div class="amtbig" style="font-size:1.8rem;color:${p.kind === 'pl' && d.result.amount < 0 ? 'var(--red)' : 'inherit'}">${exact(d.result.amount)}</div>${d.result.pct != null ? `<span class="small muted">${d.result.pct.toFixed(1)}% of sales</span>` : ''}</section>` : '';
   const incomplete = d.complete ? '' : `<section><div class="note">${svg('alert', 22)}<p>Some of Tally's figures for these dates were not read, so this statement is not complete. See the notes below.</p></div></section>`;
-  const secs = d.sections.map(s => `<section><h2>${esc(s.title)}</h2><div class="list">${s.lines.map(l => stmtLine(l, d.kind)).join('')}${s.total ? stmtLine(s.total, d.kind, true) : ''}${!s.lines.length && !s.total ? '<div><span class="muted">None.</span></div>' : ''}</div></section>`).join('');
+  const secs = d.sections.map(s => `<section><h2>${esc(s.title)}</h2><div class="list" data-nosort>${s.lines.map(l => stmtLine(l, d.kind)).join('')}${s.total ? stmtLine(s.total, d.kind, true) : ''}${!s.lines.length && !s.total ? '<div><span class="muted">None.</span></div>' : ''}</div></section>`).join('');
   return xhead(d.title, d.sub) + `<div class="wrap">${stmtChips(p)}${incomplete}${res}${secs}${monthBars(d.months, d.kind)}${tiesHtml(d.ties)}${notesHtml(d.notes)}
     <section class="noprint"><button class="btn sec" onclick="window.print()">Print</button></section></div>`;
 }
@@ -1588,6 +1655,7 @@ const staff = !!(S.dash && S.dash.staff);  // a staff member on the home view: d
   if (S.status && S.status.ok && S.dash) html += shareBar(html);
   queueMicrotask(() => { translate($('page')); translate($('tabs')); });
   $('page').innerHTML = html + `<footer>Dheer Works · v${esc(S.status && S.status.version)} · reads Tally, never changes your books<br>Works with TallyPrime and Tally.ERP 9.Not affiliated with or endorsed by Tally Solutions Pvt. Ltd.</footer>`;
+  if (S.status && S.status.ok && S.dash) try { addSorts(); } catch (e) { console.error(e); }
   if (fid && $(fid) && $(fid) !== document.activeElement) { const el = $(fid); el.focus({preventScroll: true}); try { if (caret != null) el.setSelectionRange(caret, caret); } catch (e) {} }
 }
 
@@ -1902,10 +1970,15 @@ function homeView() {
 
 const SEGS = [['all', 'All'], ['critical', 'Critical'], ['stopped', 'Stopped buying'], ['slowing', 'Slowing down'], ['new', 'New'], ['big', 'Big buyers'], ['regular', 'Regular'], ['occasional', 'Now and then'], ['none', 'No recent bills']];
 
+const CUST_SORTS = {'': 'Most urgent first', owes: 'Owes you most', sales: 'Bought most (6 months)', recent: 'Last bill: newest first', since: 'Longest since last bill', name: 'Name A to Z', namez: 'Name Z to A'};
+function custSorted(rows) {
+  const by = {owes: (a, b) => b.owes - a.owes, sales: (a, b) => b.sales_6m - a.sales_6m, recent: (a, b) => (a.days_since || 0) - (b.days_since || 0), since: (a, b) => (b.days_since || 0) - (a.days_since || 0), name: (a, b) => a.name.localeCompare(b.name), namez: (a, b) => b.name.localeCompare(a.name)}[S.custSort || ''];
+  return by ? rows.slice().sort(by) : rows;
+}
 function customersView() {
   const c = S.dash.customers;
   const q = S.custSearch.trim().toLowerCase();
-  let rows = c.rows.filter(r => (S.custSeg === 'all' || r.segment === S.custSeg) && (!q || r.name.toLowerCase().includes(q)) && (q || !isRemoved('party', r.name)));
+  let rows = custSorted(c.rows.filter(r => (S.custSeg === 'all' || r.segment === S.custSeg) && (!q || r.name.toLowerCase().includes(q)) && (q || !isRemoved('party', r.name))));
   const total = rows.length;
   rows = rows.slice(0, S.custShow);
   const urgent = c.rows.find(r => r.segment === 'critical' && !isRemoved('party', r.name)) || c.rows.find(r => r.segment === 'stopped' && !isRemoved('party', r.name));
@@ -1928,6 +2001,7 @@ function customersView() {
   </div><div>
     <section><h2>All customers</h2>
       <label class="field">Find a customer<input type="search" placeholder="Name" value="${esc(S.custSearch)}" oninput="S.custSearch=this.value;S.custShow=30;rerenderList()"></label>
+      ${sortSel('custSort', S.custSort || '', Object.entries(CUST_SORTS), "S.custSort=this.value;S.custShow=30;render()")}
       <div class="chips" role="group" aria-label="Show customers">${SEGS.filter(([k]) => k === 'all' || c.counts[k]).map(([k, l]) => `<button class="chip" aria-pressed="${S.custSeg === k}" onclick="S.custSeg='${k}';S.custShow=30;render()">${esc(l)}${k !== 'all' ? ' ' + c.counts[k] : ''}</button>`).join('')}</div>
       <div id="custList">${custList(rows, total)}</div>
     </section>
@@ -1939,7 +2013,7 @@ function custList(rows, total) {
 }
 function rerenderList() {
   const c = S.dash.customers, q = S.custSearch.trim().toLowerCase();
-  const rows = c.rows.filter(r => (S.custSeg === 'all' || r.segment === S.custSeg) && (!q || r.name.toLowerCase().includes(q)));
+  const rows = custSorted(c.rows.filter(r => (S.custSeg === 'all' || r.segment === S.custSeg) && (!q || r.name.toLowerCase().includes(q)) && (q || !isRemoved('party', r.name))));
   $('custList').innerHTML = custList(rows.slice(0, S.custShow), rows.length);
 }
 
@@ -2139,7 +2213,8 @@ function copyText(t) { (navigator.clipboard ? navigator.clipboard.writeText(t) :
 
 // long lists show the first few and a button for more, so a big business does not slow the screen
 function firstFew(key, list, first) {
-  const n = (S.shown || {})[key] || first, left = list.length - n;
+  const pre = shareKey() + ':', sorted = Object.entries(S.sorts || {}).some(([k, v]) => v && k.startsWith(pre)); // a sorted list shows every row
+  const n = sorted ? list.length : (S.shown || {})[key] || first, left = list.length - n;
   const btn = left > 0 ? `<button class="btn sec" onclick="S.shown=Object.assign(S.shown||{}, {'${key}': ${n + 100}});render()">Show ${Math.min(100, left)} more <span class="small">(${left.toLocaleString('en-IN')} not shown)</span></button>` : '';
   return [list.slice(0, n), btn];
 }
@@ -2149,7 +2224,7 @@ function stockView() {
   st.dead_value = st.dead.reduce((s, r) => s + r.value, 0);
   const goneN = st0.dead.length - st.dead.length, notStock = r => `<div class="noprint" style="margin-top:6px">${remBtn('item', r.name, 'Remove · not a stock item, or not to watch')}</div>`;
   const [neg, negMore] = firstFew('st-neg', st.negative, 20), [low, lowMore] = firstFew('st-low', st.low, 20), [fast, fastMore] = firstFew('st-fast', st.fast, 20), [dead, deadMore] = firstFew('st-dead', st.dead, 40);
-  const row = (r, right, sub) => `<div data-focus="${esc(r.name)}"><span class="name"><b>${itemLink(r.name)}</b><span class="small muted">${sub}</span></span><span class="amt">${right}</span></div>`;
+  const row = (r, right, sub, extra) => `<div data-focus="${esc(r.name)}" style="flex-wrap:wrap"><span class="name"><b>${itemLink(r.name)}</b><span class="small muted">${sub}</span>${extra || ''}</span><span class="amt">${right}</span></div>`;
   return header('Stock', st.count + ' items · value ' + short(st.value)) + `<div class="wrap"><section class="noprint"><div class="btnrow"><button class="btn sec" onclick='openV("items", {})'>All stock items, with every movement</button><button class="btn sec" id="openAge" onclick='openV("age", {})'>How old is the stock</button>${on('stock') && (S.dash.stock.godowns || 0) > 1 ? `<button class="btn sec" id="openGodowns" onclick='openV("godowns", {})'>Stock in each godown</button>` : ''}${(S.dash.stock.batches || 0) > 0 ? `<button class="btn sec" id="openBatches" onclick='openV("batches", {})'>Stock by lot or batch</button>` : ''}${S.dash.stock.sales_orders ? `<button class="btn sec" id="openSO" onclick='openV("orders", {side: "sales"})'>Orders still to supply (${S.dash.stock.sales_orders})</button>` : ''}${S.dash.stock.purchase_orders ? `<button class="btn sec" id="openPO" onclick='openV("orders", {side: "purchase"})'>Orders still to receive (${S.dash.stock.purchase_orders})</button>` : ''}</div></section>
     <section><div class="tiles" style="grid-template-columns:repeat(3,minmax(0,1fr))">
       ${tile('selling fast', `<span style="color:var(--good)">${st.fast.length}</span>`)}${tile('not selling', `<span style="color:var(--orange)">${st.dead.length}</span>`)}${tile('below zero', `<span style="color:var(--red)">${st.negative.length}</span>`)}
@@ -2160,7 +2235,7 @@ function stockView() {
     <section><h2>Selling fast this week</h2>${st.fast.length ? fast.map(r => `<article class="card" data-focus="${esc(r.name)}"><h3>${itemLink(r.name)}</h3><span>Sold ${qty(r.sold_7, r.unit)} · ${qty(r.closing, r.unit)} left</span><div class="meter"><i style="width:${r.days_left < 0 ? 0 : Math.min(100, r.days_left / 30 * 100)}%"></i></div><span class="small ${r.closing <= 0 ? '' : 'muted'}" style="${r.closing <= 0 ? 'color:var(--red);font-weight:600' : ''}">${r.closing <= 0 ? 'Out of stock in Tally' : r.days_left >= 0 ? 'Enough for about ' + Math.round(r.days_left) + ' days' : ''}</span>${notStock(r)}</article>`).join('') + fastMore : '<p class="muted">No sales in the last 7 days.</p>'}</section>
     </div><div>
     <section><div><h2>Not sold or used for 90 days</h2>${st.dead.length ? `<span class="small" style="color:var(--red);font-weight:600">${short(st.dead_value)} of your money is stuck here</span>` : ''}</div>
-      ${st.dead.length ? `<div class="list">${dead.map(r => row(r, short(r.value), qty(r.closing, r.unit) + ' · ' +(r.last_sale ? (r.last_how && r.last_how !== 'Sales' ? 'last used ' + esc(r.last_sale) + ' (' + esc(r.last_how) + ')' : 'last sold ' + esc(r.last_sale)) : 'not sold or used since ' + esc(S.dash.history_from)) +buyersLine(r)) + `<div style="margin:-6px 0 8px">${remBtn('item', r.name, 'Remove · stock stuck, stop showing')}</div>`).join('')}</div>${deadMore}` :'<div class="note good">' + svg('ok', 22) + '<p>Every item with stock has been sold or used in the last 90 days.</p></div>'}</section>
+      ${st.dead.length ? `<div class="list">${dead.map(r => row(r, short(r.value), qty(r.closing, r.unit) + ' · ' +(r.last_sale ? (r.last_how && r.last_how !== 'Sales' ? 'last used ' + esc(r.last_sale) + ' (' + esc(r.last_how) + ')' : 'last sold ' + esc(r.last_sale)) : 'not sold or used since ' + esc(S.dash.history_from)) +buyersLine(r), remBtn('item', r.name, 'Remove · stock stuck, stop showing'))).join('')}</div>${deadMore}` :'<div class="note good">' + svg('ok', 22) + '<p>Every item with stock has been sold or used in the last 90 days.</p></div>'}</section>
     ${(S.dash.rates_today || []).length ? `<section><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h2>Rates today</h2><span class="basis">From your Tally bills</span></div><p class="small muted">Selling rate this week against your latest buying rate, without GST. This is the margin on stock you buy again today.</p>
       <div class="tablebox card" style="padding:8px"><table><tr><th>Item</th><th class="num">Sell</th><th class="num">Latest buy</th><th class="num">Margin</th></tr>${S.dash.rates_today.map(r => `<tr><td>${itemLink(r.item)}<div class="tiny muted">bought ${esc(r.buy_date)}</div></td><td class="num">${inr(r.sell)}</td><td class="num">${inr(r.buy_latest)}</td><td class="num" style="font-weight:700;color:${r.margin < 0 ? 'var(--red)' : 'inherit'}">${inr(r.margin)}/${esc(perUnit(r.unit))}</td></tr>`).join('')}</table></div></section>` : ''}
     ${(S.dash.price_check || []).length ? `<section data-focus="ratecheck"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h2>Rate check: below your usual rate</h2><span class="basis est">Estimate</span></div><p class="small muted">Last 30 days. "Usual" is the middle rate across all your customers for that item.</p>
@@ -2903,6 +2978,21 @@ function payHomeCard() {
     <button class="tile tilebtn" onclick="S.paySide='pay';S.payParty=null;go('payments')"><span class="l">To pay: overdue + this week</span><span class="v">${short(P.pay.overdue + P.pay.due_week)}</span><span class="s">cash and bank ${short(P.cash_bank)}</span></button>
   </div></section>`;
 }
+// Payments: the order of customers or suppliers in every list on the tab
+const PAY_SORTS = {overdue: 'Overdue amount: biggest first', late: 'Days late: most first', total: 'Total to get or pay: biggest first', due: 'Next due date: soonest first', small: 'Total: smallest first', name: 'Name A to Z', namez: 'Name Z to A', promise: 'Promised to pay: soonest first'};
+function paySorted(list, how) {
+  const by = {
+    overdue: (a, b) => b.overdue - a.overdue || b.pending - a.pending,
+    late: (a, b) => b.oldest_late - a.oldest_late || b.overdue - a.overdue,
+    total: (a, b) => (b.pending || b.advance) - (a.pending || a.advance),
+    small: (a, b) => (a.pending || a.advance) - (b.pending || b.advance),
+    due: (a, b) => (a.next_due || '9999') .localeCompare(b.next_due || '9999') || b.overdue - a.overdue,
+    name: (a, b) => a.name.localeCompare(b.name),
+    namez: (a, b) => b.name.localeCompare(a.name),
+    promise: (a, b) => ((a.promise && a.promise.promise) || '9999').localeCompare((b.promise && b.promise.promise) || '9999') || b.overdue - a.overdue,
+  }[how] || ((a, b) => b.overdue - a.overdue);
+  return list.slice().sort(by);
+}
 function paySide() { return S.paySide === 'pay' && !(S.dash && S.dash.staff) ? 'pay' : 'receive'; }
 function payParty(name) { const p = S.dash.payments; return [...p.receive.parties, ...p.pay.parties].find(x => x.name === name); }
 function payOpen(name, side) { S.payParty = name; if (side) S.paySide = side; S.payAlloc = null; go('payments'); }
@@ -2917,9 +3007,10 @@ const seg = (k, label, s) => `<button class="segbtn ${sideKey === k ? 'on' : ''}
   const q = (S.paySearch || '').trim().toLowerCase();
   const match = p => !q || p.name.toLowerCase().includes(q);
   const keepP = notRemoved('party'), gone = side.parties.filter(p => !keepP(p));
-  const overdue = side.parties.filter(p => p.overdue > 0 && match(p) && keepP(p));
-  const rest = side.parties.filter(p => p.overdue <= 0 && p.pending > 0 && match(p) && keepP(p));
-  const adv = side.parties.filter(p => p.advance > 0 && p.pending <= 0 && match(p) && keepP(p));
+  const ps = PAY_SORTS[S.paySort] ? S.paySort : 'overdue';
+  const overdue = paySorted(side.parties.filter(p => p.overdue > 0 && match(p) && keepP(p)), ps);
+  const rest = paySorted(side.parties.filter(p => p.overdue <= 0 && p.pending > 0 && match(p) && keepP(p)), ps);
+  const adv = paySorted(side.parties.filter(p => p.advance > 0 && p.pending <= 0 && match(p) && keepP(p)), ps);
   const goneOver = gone.reduce((s, p) => s + Math.max(0, p.overdue), 0);
   const shown = key => ((S.payShown || {})[sideKey + key]) || 50;
   const cap = (list, key) => list.slice(0, shown(key));
@@ -2939,12 +3030,13 @@ const seg = (k, label, s) => `<button class="segbtn ${sideKey === k ? 'on' : ''}
     </div>
     <p class="small ${tie ? 'muted' : ''}" style="${tie ? '' : 'color:var(--red);font-weight:600'}">${tie ? `${svg('ok', 16)} Adds up to Tally's balance (${exact(side.tally)}).` : `Differs from Tally's balance by ${exact(side.net - side.tally)}. Open the parties marked below.`}</p></section>
     ${side.parties.length > 20 ? `<section><input type="search" id="paySearch" placeholder="Search a ${recv ? 'customer' : 'supplier'}" value="${esc(S.paySearch || '')}"oninput="S.paySearch=this.value;S.payShown={};render()"></section>` : ''}
-    ${overdue.length ? `<section><h2>${recv ? 'Overdue: follow up' : 'Overdue: pay first'} <span class="small muted">(${overdue.length})</span></h2><div class="list">${cap(overdue, 'o').map(p => payRow(p, recv)).join('')}</div>${more(overdue, 'o')}</section>` : (q ? '' : `<section><div class="note good">${svg('ok', 22)}<p>Nothing is overdue.</p></div></section>`)}
+    ${side.parties.length > 2 ? `<section>${sortSel('paySort', ps, Object.entries(PAY_SORTS), "S.paySort=this.value;S.payShown={};render()")}</section>` : ''}
+    ${overdue.length ? `<section><h2>${recv ? 'Overdue: follow up' : 'Overdue: pay first'} <span class="small muted">(${overdue.length})</span></h2><div class="list" data-nosort>${cap(overdue, 'o').map(p => payRow(p, recv)).join('')}</div>${more(overdue, 'o')}</section>` : (q ? '' : `<section><div class="note good">${svg('ok', 22)}<p>Nothing is overdue.</p></div></section>`)}
     ${payNeedTerms(side, recv)}
     ${payCalendar(Object.assign({}, side, {calendar: side.calendar.map(d => Object.assign({}, d, {bills: d.bills.filter(b => !isRemoved('party', b.party))})).map(d => Object.assign(d, {amount: d.bills.reduce((s, b) => s + b.amount, 0)})).filter(d => d.bills.length)}), recv)}
     ${gone.length ? `<section><p class="small muted">${gone.length} removed ${gone.length === 1 ? 'party is' : 'parties are'} not shown or counted here (${short(gone.reduce((s, p) => s + p.pending, 0))}). <a href="#removedHere">See them at the bottom of the page</a>.</p></section>` : ''}
-    ${rest.length ? `<section><h2>Not due yet <span class="small muted">(${rest.length})</span></h2><div class="list">${cap(rest, 'r').map(p => payRow(p, recv)).join('')}</div>${more(rest, 'r')}</section>` : ''}
-    ${adv.length ? `<section><h2>${recv ? 'Paid in advance' : 'Advance paid to them'} <span class="small muted">(${adv.length})</span></h2>${more(adv, 'a')}<div class="list">${cap(adv, 'a').map(p => `<div><span class="name"><b><button class="linkname" onclick='payOpen(${esc(JSON.stringify(p.name))})'>${esc(p.name)}</button></b><span class="small muted">waiting for the next bill</span></span><span class="amt">${inr(p.advance)}</span></div>`).join('')}</div></section>` : ''}
+    ${rest.length ? `<section><h2>Not due yet <span class="small muted">(${rest.length})</span></h2><div class="list" data-nosort>${cap(rest, 'r').map(p => payRow(p, recv)).join('')}</div>${more(rest, 'r')}</section>` : ''}
+    ${adv.length ? `<section><h2>${recv ? 'Paid in advance' : 'Advance paid to them'} <span class="small muted">(${adv.length})</span></h2>${more(adv, 'a')}<div class="list" data-nosort>${cap(adv, 'a').map(p => `<div><span class="name"><b><button class="linkname" onclick='payOpen(${esc(JSON.stringify(p.name))})'>${esc(p.name)}</button></b><span class="small muted">waiting for the next bill</span></span><span class="amt">${inr(p.advance)}</span></div>`).join('')}</div></section>` : ''}
     ${payRules(P)}
     ${termsCard(side, recv)}
     ${payHelp(P)}
@@ -3105,7 +3197,7 @@ function payRow(p, recv) {
 function payCalendar(side, recv) {
   if (!side.calendar.length) return '';
   const open = S.payCalOpen || {};
-  return `<section><h2>${recv ? 'Coming in: next 30 days' : 'To pay: next 30 days'}</h2><div class="list">${side.calendar.map(d => `<div style="flex-wrap:wrap">
+  return `<section><h2>${recv ? 'Coming in: next 30 days' : 'To pay: next 30 days'}</h2><div class="list" data-nosort>${side.calendar.map(d => `<div style="flex-wrap:wrap">
       <span class="name"><b><button class="linkname" aria-expanded="${!!open[d.date]}" onclick="S.payCalOpen=Object.assign(S.payCalOpen||{}, {'${d.date}': !(S.payCalOpen||{})['${d.date}']});render()">${esc(new Date(d.date + 'T00:00:00Z').toLocaleDateString('en-IN', {weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC'}))}</button></b><span class="small muted">${d.bills.length} ${d.bills.length === 1 ? 'bill' : 'bills'}${d.bills.length <= 2 ? ': ' + d.bills.map(b => esc(b.party)).join(', ') : ''}</span></span>
       <span class="amt">${inr(d.amount)}</span>
       ${open[d.date] ? `<div style="flex-basis:100%" class="small">${d.bills.map(b => `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0"><span><button class="linkname" onclick='payOpen(${esc(JSON.stringify(b.party))})'>${esc(b.party)}</button> · ${esc(b.bill)}</span><span>${inr(b.amount)}</span></div>`).join('')}</div>` : ''}
