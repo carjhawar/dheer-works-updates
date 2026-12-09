@@ -256,7 +256,15 @@
 </div></div>
 <div class="toast hidden" id="toast"></div>
 
-<script>window.DW_CLOUD = {"url": "https://zqfbirlmksbpalkvxqka.supabase.co", "key": "sb_publishable_Zt2pp-RgZf60h0RSe9ZOsA_xAezRkWf", "version": "0.21.1"};</script>
+<script>
+/* An old browser (Internet Explorer, very old Chrome) cannot run this screen: say so in plain words. Written the old way on purpose. */
+(function () {
+  var ok = false;
+  try { ok = !!(window.fetch && window.Promise && window.Map && window.Symbol && Array.prototype.includes && 'noModule' in document.createElement('script')); } catch (e) { ok = false; }
+  if (!ok) document.write('<div style="font:20px Arial,sans-serif;padding:24px;max-width:640px;margin:auto"><h1 style="font-size:26px">Please open Dheer Works in Google Chrome or Microsoft Edge</h1><p>This browser is too old for the Dheer Works screen. Install Google Chrome (free), then open this same address in it: <b>' + location.href + '</b></p></div>');
+})();
+</script>
+<script>window.DW_CLOUD = {"url": "https://zqfbirlmksbpalkvxqka.supabase.co", "key": "sb_publishable_Zt2pp-RgZf60h0RSe9ZOsA_xAezRkWf", "version": "0.22.0"};</script>
 <script src="wasm_exec.js"></script>
 <script>
 const ICON = {
@@ -634,7 +642,11 @@ async function boot() {
 
 async function connect() {
   S.status = await api('/api/status');
-  if (!S.status.ok) { S.setupMsg = S.status.message; S.dash = null; return render(); }
+  if (!S.status.ok) {
+    S.setupMsg = S.status.message; S.dash = null;
+    try { S.saved = (await api('/api/saved')).saved || []; } catch (e) { S.saved = []; }
+    return render();
+  }
   const cs = await api('/api/companies');
   if (!cs.ok) { S.setupMsg = cs.message; S.status.ok = false; return render(); }
   S.companies = cs.companies;
@@ -660,8 +672,15 @@ async function load(refresh, full) {
     } catch (e) {}
   }, 700);
   try {
-    const r = await api('/api/dashboard?company=' + encodeURIComponent(S.company) + (refresh ? '&refresh=1' : '') + (full ? '&full=1' : ''));
-    if (r.ok) { S.dash = r.dashboard; S.bk = {}; localStorageSet('company', S.company); } else { S.error = r.message; S.dash = null; }
+    let r = await api('/api/dashboard?company=' + encodeURIComponent(S.company) + (refresh ? '&refresh=1' : '') + (full ? '&full=1' : '') + (S.tallyGone && !refresh ? '&offline=1' : ''));
+    if (!r.ok && r.saved_at && !(S.dash && S.dash.company === S.company)) { // Tally closed: the last reading kept on this computer
+      const why = r.message;
+      r = await api('/api/dashboard?offline=1&company=' + encodeURIComponent(S.company));
+      if (r.ok) S.tallyWhy = why;
+    }
+    if (r.ok) { S.dash = r.dashboard; S.bk = {}; S.readFail = ''; S.tallyGone = !!r.dashboard.offline; if (!S.tallyGone) S.tallyWhy = ''; localStorageSet('company', S.company); }
+    else if (S.dash && S.dash.company === S.company) { S.readFail = r.message; toast('Could not read Tally just now'); } // keep what is on screen, say so at the top
+    else { S.error = r.message; S.dash = null; }
   } catch (e) { S.error = 'Something went wrong while reading: ' + e; }
   clearInterval(poll);
   $('overlay').classList.add('hidden');
@@ -719,6 +738,14 @@ function bk(p) {
   return c;
 }
 
+// a balance in plain words (Dr and Cr are accountants' words)
+function drcrWords(L) {
+  const c = L.closing, a = exact(Math.abs(c || 0));
+  if (Math.abs(c || 0) < 0.005) return 'Nothing due either way.';
+  if (L.kind === 'customer') return c < 0 ? `${L.name} owes you ${a}.` : `${L.name} has paid you ${a} more than billed (an advance).`;
+  if (L.kind === 'supplier') return c > 0 ? `You owe ${L.name} ${a}.` : `You have paid ${L.name} ${a} more than billed (an advance).`;
+  return c < 0 ? `${a} Dr: on the debit side (money you have, money owed to you, or a cost).` : `${a} Cr: on the credit side (money you owe, or income).`;
+}
 function drcr(n) { // Tally's sign: debit negative
   if (Math.abs(n) < 0.005) return '₹0.00';
   return exact(Math.abs(n)) + (n < 0 ? ' Dr' : ' Cr');
@@ -1117,7 +1144,7 @@ function ledV(p) {
   const row = r => `<div ${tapAttrs(`openVch(${ja(r.id)})`)}><span class="name"><b>${esc(r.other || r.type)}</b><span class="small muted">${dmy(r.date)} · ${esc(r.type)} ${esc(r.no)}</span>${r.note ? `<span class="tiny muted">${esc(r.note).slice(0, 140)}</span>` : ''}</span><span class="amt" style="text-align:right">${r.dr ? `<span>${exact(r.dr)} Dr</span>` : `<span style="color:var(--good)">${exact(r.cr)} Cr</span>`}<br><span class="small muted" style="font-weight:600">bal ${drcr(r.bal)}</span></span></div>`;
   const isParty = L.kind === 'customer' || L.kind === 'supplier';
   return xhead(L.name, L.kind ? 'Ledger · ' + L.kind : 'Ledger') + `<div class="wrap">
-    <section><p class="small">Group: ${path || esc(L.group)}${L.credit_days ? ' · credit period in Tally: ' + esc(L.credit_days) : ''}</p></section>
+    <section><p class="small">Group: ${path || esc(L.group)}${L.credit_days ? ' · credit period in Tally: ' + esc(L.credit_days) : ''}</p><p class="small" id="drcrWords"><b>${esc(drcrWords(L))}</b></p></section>
     ${periodChips(p)}
     <section class="card"><div class="list" style="border:0">
       ${sumRow('Opening on ' + dmy(L.from), drcr(L.opening))}${sumRow('Debits in these dates', exact(L.total_dr))}${sumRow('Credits in these dates', exact(L.total_cr))}${sumRow('Closing on ' + dmy(L.to), drcr(L.closing), true)}</div>
@@ -1572,7 +1599,7 @@ function cloudView() {
     <label class="field">Password<input type="password" id="hvPass" autocomplete="current-password" onkeydown="if(event.key==='Enter')cloudSignIn()"></label>
     ${S.cloudErr ? `<div class="note bad">${svg('alert', 22)}<p>${esc(S.cloudErr)}</p></div>` : ''}
     <button class="btn" id="hvGo" onclick="cloudSignIn()">Sign in</button>
-    <p class="small muted">Use the email and password set on the office computer, in Dheer Works › More › See it from home.</p></section>
+    <p class="small muted">Use the email and password set on the office computer, in Dheer Works › More › See it from home. Forgot the password? Set a new one there: More › See it from home › Change the home view password.</p></section>
     <section class="card" style="max-width:460px"><h2>Staff: first time here?</h2>
     ${S.cloudJoin ? `<p class="small">The owner gave you a joining code. Choose your email and a password (8 or more letters and numbers); you sign in with them from now on.</p>
     <label class="field">Joining code<input type="text" id="hvCode" autocomplete="one-time-code" autocapitalize="characters" placeholder="ABCDE-23456" value="${esc((S.joinVals || {}).code || '')}"></label>
@@ -1659,6 +1686,13 @@ const staff = !!(S.dash && S.dash.staff);  // a staff member on the home view: d
   if (fid && $(fid) && $(fid) !== document.activeElement) { const el = $(fid); el.focus({preventScroll: true}); try { if (caret != null) el.setSelectionRange(caret, caret); } catch (e) {} }
 }
 
+function staleBanner() {
+  const d = S.dash;
+  if (CLOUD || SNAP || !d) return '';
+  if (d.offline) return `<div class="wrap noprint" id="staleNote"><div class="note" style="border-color:var(--orange)">${svg('alert', 22)}<p><b>Tally is closed or not answering.</b> These are the figures from the reading of ${esc(d.generated_at)}, kept on this computer${d.today ? ' (as on ' + esc(d.today) + ')' : ''}. Open Tally with your company and press <button class="linkbtn" onclick="load(true)">Read again</button> for today's figures.</p></div></div>`;
+  if (S.readFail) return `<div class="wrap noprint" id="staleNote"><div class="note" style="border-color:var(--orange)">${svg('alert', 22)}<p><b>Could not read Tally just now:</b> ${esc(S.readFail)} The figures below are from ${esc(d.generated_at)}. <button class="linkbtn" onclick="load(true)">Try again</button></p></div></div>`;
+  return '';
+}
 function header(title, subtitle) {
   const d = S.dash;
   const comp = S.companies.length > 1 ? companySelect() : `<span class="pillbtn"><span>${esc(S.company || 'Dheer Works')}</span></span>`;
@@ -1666,8 +1700,8 @@ function header(title, subtitle) {
     <div class="toprow">${comp}
       <button class="iconbtn" aria-label="${CLOUD ? 'Get the latest from the office' : 'Read Tally again'}" title="${CLOUD ? 'Get the latest from the office' : 'Read Tally again'}" onclick="${S.dash || CLOUD ? 'load(true)' : 'connect()'}">${svg('refresh', 22)}</button></div>
     <h1>${esc(title)}</h1>
-    <div class="sub">${d && CLOUD ? `<span class="dot" ${S.offline ? 'style="background:var(--orange)"' : ''}></span><span>${S.offline ? 'No internet: the copy on this phone, sent ' : 'Home view · office figures sent '}${esc(cloudWhen())}</span>${S.newFigures ? ` <button class="linkbtn" onclick="cloudOpen(S.company)">New figures: open them</button>` : ''}` : d ? `<span class="dot"></span><span>Tally read at ${esc(d.generated_at)} · ${esc(d.today)}</span>` : ''}${SNAP ? '<span class="demo">PREVIEW · MADE-UP DATA</span>' : ''}${subtitle ? `<span>${esc(subtitle)}</span>` : ''}</div>
-  </div></header>`;
+    <div class="sub">${d && CLOUD ? `<span class="dot" ${S.offline ? 'style="background:var(--orange)"' : ''}></span><span>${S.offline ? 'No internet: the copy on this phone, sent ' : 'Home view · office figures sent '}${esc(cloudWhen())}</span>${S.newFigures ? ` <button class="linkbtn" onclick="cloudOpen(S.company)">New figures: open them</button>` : ''}` : d && d.offline ? `<span class="dot" style="background:var(--orange)"></span><span>Tally is closed · figures from the reading of ${esc(d.generated_at)}</span>` : d ? `<span class="dot" ${S.readFail ? 'style="background:var(--orange)"' : ''}></span><span>Tally read at ${esc(d.generated_at)} · ${esc(d.today)}${S.readFail ? ' · could not read again just now' : ''}</span>` : ''}${SNAP ? '<span class="demo">PREVIEW · MADE-UP DATA</span>' : ''}${subtitle ? `<span>${esc(subtitle)}</span>` : ''}</div>
+  </div></header>${staleBanner()}`;
 }
 
 function companySelect() {
@@ -1821,7 +1855,11 @@ function homeCard() {
     <p>On, for <b>${esc(c.email)}</b>. ${sent ? `This company's figures were sent ${esc(sent)}.` : 'Not sent yet for this company.'} They are sent after every reading.</p>
     ${c.error ? `<div class="note bad">${svg('alert', 22)}<p>${esc(c.error)}</p></div>` : ''}
     <p>At home, open <a href="${esc(c.url)}" target="_blank" rel="noopener"><b>${esc(c.url.replace(/^https?:\/\//, ''))}</b></a> and sign in with the same email and password.</p>
-    <div class="btnrow"><button class="btn" id="hmSend" onclick="homeSend()">Send now</button><button class="btn sec" onclick="homeOff()">Turn off</button></div></section>
+    <div class="btnrow"><button class="btn" id="hmSend" onclick="homeSend()">Send now</button><button class="btn sec" onclick="homeOff()">Turn off</button></div>
+    <details id="hmPwBox"><summary>Change the home view password (if forgotten, or a phone you do not know opened it)</summary>
+      <label class="field">New password (8 or more letters and numbers)<input type="password" id="hmNewPass" autocomplete="new-password"></label>
+      <button class="btn sec" id="hmPwGo" onclick="homePassword()">Change the password</button>
+      <p class="small muted">Phones and computers signed in with the old password are not signed out at once; sign them in again with the new one.</p></details></section>
     ${devicesCard()}
     ${staffCard()}`;
 }
@@ -1830,6 +1868,12 @@ function newDeviceNote() {
   const n = S.cloud && S.cloud.new_devices;
   if (!n || !n.length || CLOUD || SNAP) return '';
   return `<section id="newDevice"><div class="note bad">${svg('alert', 22)}<p><b>A new phone or computer opened your home view.</b> ${n.map(esc).join('; ')}. If it was not you or your staff, change the home view password (More › See it from home: turn off, then on with a new password) and take off any staff you do not know.</p></div><div class="btnrow"><button class="btn sec" id="devOk" onclick="devicesOk()">It was me or my staff</button></div></section>`;
+}
+async function homePassword() {
+  const pw = ($('hmNewPass') || {}).value || '';
+  const r = await post('/api/cloud', {action: 'password', password: pw});
+  if (!r.ok) return toast(r.message || 'Could not change it');
+  S.cloud = r; toast('Password changed. Use the new one on your phone.'); render();
 }
 async function devicesOk() { S.cloud = await post('/api/cloud', {action: 'devices_ok'}); render(); }
 function devicesCard() {
@@ -2219,6 +2263,8 @@ function firstFew(key, list, first) {
   return [list.slice(0, n), btn];
 }
 function stockView() {
+  if (!S.dash.stock.count && !S.dash.stock.value) return header('Stock', 'no stock items in Tally') + `<div class="wrap"><section><div class="note">${svg('ok', 22)}<p>This company keeps no stock items in Tally (common for transport, hotels, clinics, schools and other services), so there is nothing to show here.</p></div>
+    ${SNAP || CLOUD ? '' : `<div class="btnrow"><button class="btn sec" id="hideStock" onclick="toggleFeature('stock').then(() => go('home'))">Hide the Stock tab</button></div><p class="small muted">You can bring it back from More › Turn features on or off.</p>`}</section></div>`;
   const st0 = S.dash.stock, keep = notRemoved('item');
   const st = Object.assign({}, st0, {negative: st0.negative.filter(keep), low: st0.low.filter(keep), fast: st0.fast.filter(keep), dead: st0.dead.filter(keep)});
   st.dead_value = st.dead.reduce((s, r) => s + r.value, 0);
@@ -2226,6 +2272,7 @@ function stockView() {
   const [neg, negMore] = firstFew('st-neg', st.negative, 20), [low, lowMore] = firstFew('st-low', st.low, 20), [fast, fastMore] = firstFew('st-fast', st.fast, 20), [dead, deadMore] = firstFew('st-dead', st.dead, 40);
   const row = (r, right, sub, extra) => `<div data-focus="${esc(r.name)}" style="flex-wrap:wrap"><span class="name"><b>${itemLink(r.name)}</b><span class="small muted">${sub}</span>${extra || ''}</span><span class="amt">${right}</span></div>`;
   return header('Stock', st.count + ' items · value ' + short(st.value)) + `<div class="wrap"><section class="noprint"><div class="btnrow"><button class="btn sec" onclick='openV("items", {})'>All stock items, with every movement</button><button class="btn sec" id="openAge" onclick='openV("age", {})'>How old is the stock</button>${on('stock') && (S.dash.stock.godowns || 0) > 1 ? `<button class="btn sec" id="openGodowns" onclick='openV("godowns", {})'>Stock in each godown</button>` : ''}${(S.dash.stock.batches || 0) > 0 ? `<button class="btn sec" id="openBatches" onclick='openV("batches", {})'>Stock by lot or batch</button>` : ''}${S.dash.stock.sales_orders ? `<button class="btn sec" id="openSO" onclick='openV("orders", {side: "sales"})'>Orders still to supply (${S.dash.stock.sales_orders})</button>` : ''}${S.dash.stock.purchase_orders ? `<button class="btn sec" id="openPO" onclick='openV("orders", {side: "purchase"})'>Orders still to receive (${S.dash.stock.purchase_orders})</button>` : ''}</div></section>
+    ${S.dash.stock.exp_soon ? `<section><div class="note bad" id="expStock">${svg('alert', 22)}<p><b>${S.dash.stock.exp_soon} ${S.dash.stock.exp_soon === 1 ? 'lot has' : 'lots have'} expired or expire within 90 days.</b> <button class="linkbtn" onclick='openV("batches", {})'>See them</button></p></div></section>` : ''}
     <section><div class="tiles" style="grid-template-columns:repeat(3,minmax(0,1fr))">
       ${tile('selling fast', `<span style="color:var(--good)">${st.fast.length}</span>`)}${tile('not selling', `<span style="color:var(--orange)">${st.dead.length}</span>`)}${tile('below zero', `<span style="color:var(--red)">${st.negative.length}</span>`)}
     </div></section>
@@ -2524,13 +2571,32 @@ function askCard() {
   else if (c && c.error) ans = `<div class="note bad">${svg('alert', 22)}<p>${esc(c.error)}</p></div>`;
   else if (a) {
     let text = a.text;
-    if (text.includes('%OVERDUE%')) text = text.replace('%OVERDUE%', exact(((S.dash.payments || {}).receive || {}).overdue || 0));
-    const o = a.open || {}, js = o.kind === 'fig' ? `fig(${ja(o.id)})` : o.kind === 'led' ? `openV("led", ${ja({name: o.name, from: o.from, to: o.to})})` : o.kind === 'item' ? `openItem(${ja(o.name)})` : o.kind === 'stmt' ? `openV("stmt", ${ja({kind: o.k, from: o.from, to: o.to})})` : o.kind === 'tab' ? `go(${ja(o.tab)})` : '';
+    text = askFill(text);
+    const o = a.open || {}, js = o.kind === 'fig' ? `fig(${ja(o.id)})` : o.kind === 'led' ? `openV("led", ${ja({name: o.name, from: o.from, to: o.to})})` : o.kind === 'item' ? `openItem(${ja(o.name)})` : o.kind === 'stmt' ? `openV("stmt", ${ja({kind: o.k, from: o.from, to: o.to})})` : o.kind === 'tab' ? `go(${ja(o.tab)})` : o.kind === 'view' ? `openV(${ja(o.v)}, ${o.p || '{}'})` : o.kind === 'party' ? `askParty(${ja(o.name)})` : '';
     ans = a.ok ? `<div id="askAnswer" data-keep><p style="font-size:1.2rem;font-weight:700;margin:4px 0">${esc(text)}</p><p class="small muted">Understood as: ${esc(a.understood)}</p>${js ? `<button class="btn sec" id="askOpen" style="align-self:flex-start" onclick='${js}'>See the entries ›</button>` : ''}</div>`
       : `<div id="askAnswer" data-keep><p>${esc(text)}</p><div class="chips">${(a.tries || []).map(t => `<button class="chip" onclick='askGo(${ja(t)})'>${esc(t)}</button>`).join('')}</div></div>`;
   }
   return `<section class="card noprint" id="askCard"><b>Ask in plain words</b><span class="small muted">English, हिंदी or বাংলা. For example: "How much does Sen Brothers owe?" · "इस महीने कितनी बिक्री हुई?" · "নগদ কত আছে?"</span>
     <div style="display:flex;gap:8px;align-items:center"><input type="text" id="askIn" style="flex:1;min-height:48px;font-size:1.05rem;padding:8px 12px;border:1px solid var(--line);border-radius:10px" placeholder="Type a question" value="${esc(S.askQ || '')}" onkeydown="if(event.key==='Enter')askGo(this.value)">${mic}<button class="btn" id="askGo" onclick="askGo($('askIn').value)">Ask</button></div>${ans}</section>`;
+}
+// Figures an answer takes from the screens (Payments and Stock know due dates, promises and run rates)
+function askFill(text) {
+  const P = S.dash.payments || {receive: {parties: []}}, st = S.dash.stock || {}, R = P.receive || {parties: []};
+  const names = (l, f) => l.length ? l.slice(0, 5).map(f).join(', ') + (l.length > 5 ? ` and ${l.length - 5} more` : '') : 'none';
+  return text
+    .replace('%OVERDUE%', () => exact(R.overdue || 0))
+    .replace(/%OVD:([^%]*)%/, (m, n) => exact(((payParty(n) || {}).overdue) || 0))
+    .replace('%DEAD%', () => names(st.dead || [], r => r.name + ' ' + short(r.value)))
+    .replace('%LOW%', () => names(st.low || [], r => r.name))
+    .replace('%FAST%', () => names(st.fast || [], r => r.name))
+    .replace('%PROMISE%', () => names((R.parties || []).filter(p => p.promise).sort((a, b) => a.promise.promise.localeCompare(b.promise.promise)), p => `${p.name} by ${dmy(p.promise.promise)}${p.promise_late ? ' (late)' : ''}`))
+    .replace('%LIMIT%', () => names((R.parties || []).filter(p => p.over_limit > 0), p => `${p.name} ${short(p.over_limit)} over`))
+    .replace('%CALL%', () => names(S.dash.call_list || [], c => c.name));
+}
+function askParty(name) {
+  const P = S.dash.payments;
+  if (P && on('payments') && [...P.receive.parties, ...P.pay.parties].some(x => x.name === name)) return payOpen(name, P.receive.parties.some(x => x.name === name) ? 'receive' : 'pay');
+  openV('led', {name});
 }
 function askGo(q) { q = (q || '').trim(); if (!q) return; S.askQ = q; render(); }
 function askSpeak() {
@@ -2574,10 +2640,11 @@ function godownsV(p) {
 function batchesV(p) {
   const c = bk({what: 'lots'}), l = c.data;
   if (!l) return xhead('Stock by lot') + `<div class="wrap">${waitHtml(c)}</div>`;
-  const row = r => `<div ${tapAttrs(`fig(${ja(r.drill)})`)}><span class="name"><b>${esc(r.item)} · lot ${esc(r.lot)}</b><span class="small">${qty(r.left, r.unit)} left of ${qty(r.in, r.unit)}</span><span class="small muted">came in ${dmy(r.first)} · ${r.days} days ago${r.rate ? ' · bought at ' + exact(r.rate) : ''}</span></span><span class="amt">${exact(r.value)}</span></div>`;
+  const row = r => `<div ${tapAttrs(`fig(${ja(r.drill)})`)}><span class="name"><b>${esc(r.item)} · lot ${esc(r.lot)}</b><span class="small">${qty(r.left, r.unit)} left of ${qty(r.in, r.unit)}</span><span class="small muted">came in ${dmy(r.first)} · ${r.days} days ago${r.rate ? ' · bought at ' + exact(r.rate) : ''}</span>${r.expiry ? `<span class="small" style="font-weight:700;color:${r.exp_in < 0 ? 'var(--red)' : r.exp_in <= 30 ? 'var(--red)' : r.exp_in <= 90 ? 'var(--orange)' : 'inherit'}">${r.exp_in < 0 ? 'Expired on ' + dmy(r.expiry) : 'Expires ' + dmy(r.expiry) + ' · in ' + r.exp_in + ' days'}</span>` : ''}</span><span class="amt">${exact(r.value)}</span></div>`;
   const old = r => `<div ${tapAttrs(`fig(${ja(r.drill)})`)}><span class="name"><b>${esc(r.item)} · lot ${esc(r.lot)}</b><span class="small muted">${qty(r.out, r.unit)} taken out since ${dmy(l.since)}</span></span><span class="amt">${qty(-r.left, r.unit)}</span></div>`;
   return xhead('Stock by lot', 'As on ' + dmy(l.today)) + `<div class="wrap">
-    <section><div class="note">${svg('alert', 22)}<p>Oldest lot first: sell these first. Tap a lot to see every entry that moved it.</p></div></section>
+    <section><div class="note">${svg('alert', 22)}<p>${l.lots.some(r => r.expiry) ? 'Lots expiring soonest at the top, then the oldest lots: sell these first.' : 'Oldest lot first: sell these first.'} Tap a lot to see every entry that moved it.</p></div></section>
+    ${l.expired || l.exp_soon ? `<section><div class="note bad" id="expNote">${svg('alert', 22)}<p><b>${l.expired ? l.expired + (l.expired === 1 ? ' lot has' : ' lots have') + ' expired' : ''}${l.expired && l.exp_soon ? ', and ' : ''}${l.exp_soon ? l.exp_soon + (l.exp_soon === 1 ? ' lot expires' : ' lots expire') + ' within 90 days' : ''}</b>: ${exact(l.exp_value)} at buying rates.</p></div></section>` : ''}
     ${tiesHtml(l.ties)}
     <section><h2>${l.lots.length} ${l.lots.length === 1 ? 'lot' : 'lots'} with stock left</h2><div class="list">${l.lots.length ? paged('lots', l.lots, row) + sumRow('Total at buying rates', exact(l.total), true) : '<div><span class="muted">No lot has stock left.</span></div>'}</div></section>
     ${l.older.length ? `<section><h2>Older lots <span class="small muted">· in stock before ${dmy(l.since)}</span></h2><div class="list">${l.older.map(old).join('')}</div></section>` : ''}
@@ -2804,15 +2871,24 @@ async function setSize(k) {
 function setupView() {
   return header('Connect to Tally') + `<div class="wrap"><section>
     <div class="note bad">${svg('alert', 22)}<p>${esc(S.setupMsg)}</p></div>
+    ${(S.saved || []).length ? `<div class="card" id="savedCard"><h2>See the last figures while Tally is closed</h2><p class="small">Read from Tally earlier and kept on this computer. They are not today's figures until Tally is open again.</p><div class="list">${S.saved.map(x => `<div><span class="name"><b>${esc(x.company)}</b><span class="small muted">read ${esc(new Date(x.at).toLocaleString('en-IN', {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'}))}</span></span><button class="btn sec" onclick='openSaved(${ja(x.company)})'>Open</button></div>`).join('')}</div></div>` : ''}
     <div class="card"><h2>Three steps, one time only</h2><ol class="steps">
       <li>Open <b>TallyPrime</b> on this computer and open (load) your company.</li>
       <li>Switch on Tally's data port: press <b>F1 (Help) → Settings → Connectivity</b>. In some Tally releases this is under <b>Advanced Configuration</b>, or <b>Exchange → Data Synchronization</b>.</li>
       <li>Set <b>TallyPrime acts as</b> to <b>Both</b> (or <b>Server</b>) and <b>Port</b> to <b>9000</b>. Save, then close and reopen TallyPrime.</li></ol>
+      <details><summary>Using Tally.ERP 9?</summary><p class="small">Press <b>F12 (Configure) → Advanced Configuration</b>. Set <b>Tally.ERP 9 is acting as</b> to <b>Both</b>, <b>Enable ODBC Server</b> to <b>Yes</b> and <b>Port</b> to <b>9000</b>. Save, then close and reopen Tally.ERP 9.</p></details>
+      <p class="small muted">Dheer Works only reads from Tally. It never adds, changes or deletes anything in your Tally.</p>
       <div class="btnrow"><button class="btn" onclick="connect()">Try again</button></div></div>
     <details class="card"><summary>Tally is on another computer or port</summary>
       <label class="field">Tally address<input type="text" id="tallyUrl" value="${esc(S.status && S.status.tally_url || 'http://localhost:9000')}"></label>
       <div class="btnrow"><button class="btn sec" onclick="saveUrl()">Save address</button></div></details>
   </section></div>`;
+}
+async function openSaved(company) {
+  S.companies = (S.saved || []).map(x => ({name: x.company}));
+  S.company = company; S.tallyGone = true;
+  S.status = Object.assign({}, S.status, {ok: true});
+  await load(false);
 }
 async function saveUrl() {
   const r = await post('/api/settings', {tally_url: $('tallyUrl').value});

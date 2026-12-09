@@ -1,10 +1,10 @@
 {
- "version": "0.21.1",
+ "version": "0.22.0",
  "released": "2026-12-09",
- "notes": "Sort any list: Payments, Customers and every other list by name, amount or date",
+ "notes": "Ask in plain words understands far more; see the last figures when Tally is closed; batch expiry dates",
  "windows_amd64": {
-  "url": "https://raw.githubusercontent.com/carjhawar/dheer-works-updates/main/DheerWorks-0.21.1.exe",
-  "sha256": "983f8f3ab5141d7bba9c563f47d2fd0dc6660b88bd47b0ba9aa21fd4117b64c9",
-  "size": 10194432
+  "url": "https://raw.githubusercontent.com/carjhawar/dheer-works-updates/main/DheerWorks-0.22.0.exe",
+  "sha256": "65f3f97211a8a68c551939605ed6eb937601607528bc1a4674df2311250c0894",
+  "size": 10456576
  }
 }
