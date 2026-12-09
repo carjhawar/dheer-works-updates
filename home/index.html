@@ -136,6 +136,15 @@
   .answers button.on.yes { background: var(--good); border-color: var(--good); color: #fff; }
   .answers button.on.no { background: var(--red); border-color: var(--red); color: #fff; }
   .answers button.on.unsure { background: #B54708; border-color: #B54708; color: #fff; }
+  .tallyscr { background: #fffbe6; border: 2px solid #2b4c7e; border-radius: 6px; margin: 8px 0 14px; font-family: Arial, sans-serif; font-size: .85rem; color: #111; overflow-x: auto; }
+  .tallyscr .tsh { background: #2b4c7e; color: #fff; padding: 4px 10px; font-weight: 700; }
+  .tallyscr .tkv { display: grid; grid-template-columns: minmax(180px, 1fr) 1fr; padding: 3px 10px; }
+  .tallyscr .hi, .tallyscr td.hi, .tallyscr th.hi { background: #ffe066; font-weight: 700; }
+  .tallyscr table { width: 100%; border-collapse: collapse; } .tallyscr th, .tallyscr td { padding: 4px 8px; text-align: left; border-bottom: 1px solid #d9cf9e; }
+  dialog.ask { border: 0; border-radius: 16px; padding: 22px; max-width: 460px; width: calc(100% - 32px); background: var(--card, #fff); color: var(--ink); box-shadow: 0 12px 40px rgba(0,0,0,.25); }
+  dialog.ask::backdrop { background: rgba(0,0,0,.45); }
+  dialog.ask h3 { margin: 0 0 8px; font-size: 1.2rem; }
+  dialog.ask p { margin: 0 0 16px; line-height: 1.45; }
   .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 12px; z-index: 30; font-size: .85rem; }
   footer { text-align: center; color: var(--quiet); font-size: .78rem; margin: 28px 16px 8px; }
   .basis { font-size: .72rem; color: var(--quiet); font-weight: 600; }
@@ -245,7 +254,7 @@
 </div></div>
 <div class="toast hidden" id="toast"></div>
 
-<script>window.DW_CLOUD = {"url": "https://zqfbirlmksbpalkvxqka.supabase.co", "key": "sb_publishable_Zt2pp-RgZf60h0RSe9ZOsA_xAezRkWf", "version": "0.20.0"};</script>
+<script>window.DW_CLOUD = {"url": "https://zqfbirlmksbpalkvxqka.supabase.co", "key": "sb_publishable_Zt2pp-RgZf60h0RSe9ZOsA_xAezRkWf", "version": "0.21.0"};</script>
 <script src="wasm_exec.js"></script>
 <script>
 const ICON = {
@@ -464,6 +473,15 @@ Check for updates|अपडेट देखें|আপডেট দেখু�
 Back up now|अभी बैकअप लें|এখনই ব্যাকআপ নিন
 Backups of the app's data|ऐप के डेटा का बैकअप|অ্যাপের ডেটার ব্যাকআপ
 Keep your Tally data safe|अपना टैली डेटा सुरक्षित रखें|আপনার ট্যালি ডেটা নিরাপদ রাখুন
+Put back|वापस लाएं|ফিরিয়ে আনুন
+Removed from this page|इस पेज से हटाए गए|এই পাতা থেকে সরানো
+Yes, remove|हां, हटाएं|হ্যাঁ, সরান
+Keep it|रहने दें|থাক
+Credit days and limits|उधार के दिन और सीमा|ধারের দিন ও সীমা
+Save the Excel file to fill in|भरने के लिए एक्सेल फ़ाइल सेव करें|পূরণের জন্য এক্সেল ফাইল সেভ করুন
+Load the filled-in file|भरी हुई फ़ाइल लोड करें|পূরণ করা ফাইল লোড করুন
+Save these figures in Excel, laid out like Tally|ये आंकड़े टैली जैसे एक्सेल में सेव करें|এই হিসাব ট্যালির মতো এক্সেলে সেভ করুন
+How to put credit days and credit limits in Tally|टैली में उधार के दिन और सीमा कैसे डालें|ট্যালিতে ধারের দিন ও সীমা কীভাবে দেবেন
 This app cannot change your Tally data.|यह ऐप आपका टैली डेटा बदल नहीं सकता।|এই অ্যাপ আপনার ট্যালি ডেটা বদলাতে পারে না।
 The app only reads Tally. It never changes your books.|ऐप सिर्फ़ टैली पढ़ता है। आपके खाते कभी नहीं बदलता।|অ্যাপ শুধু ট্যালি পড়ে। আপনার খাতা কখনও বদলায় না।
 Tally connection|टैली कनेक्शन|ট্যালি সংযোগ
@@ -1681,12 +1699,28 @@ function remBtn(kind, id, label, name) {
   return `<button class="linkbtn noprint remove" onclick='event.stopPropagation();removeIt(${ja(kind)}, ${ja(id)}, ${ja(name || id)})'>${esc(label || 'Remove · stop showing')}</button>`;
 }
 async function removeIt(kind, id, name) {
+  const what = {item: 'This stock item will not be shown in the stock lists, alerts or audit.', party: 'This customer or supplier will not be shown in the lists, reminders or audit.', alert: 'This alert will not be shown again.'}[kind] || '';
+  if (!await askYes('Remove ' + name + '?', what + ' Nothing changes in Tally, and Tally\'s totals still include it. You can put it back from the bottom of the page.', 'Yes, remove', 'Keep it')) return;
   const k = remKey(kind, id), val = {kind, name, date: S.dash.today_iso};
   S.prefs.removed = Object.assign({}, S.prefs.removed || {}, {[k]: val});
   render();
-  undoToast(`Removed: ${name}. It will not be shown again.`, () => bringBack(kind, id));
+  undoToast(`Removed: ${name}. Put it back from the bottom of the page.`, () => bringBack(kind, id));
   if (!SNAP) S.prefs = await post('/api/prefs', {removed: {[k]: val}});
   auditReset(); render();
+}
+// A yes/no question in large type, on the page (not the browser's own box).
+function askYes(title, text, yes, no) {
+  return new Promise(done => {
+    const d = document.createElement('dialog');
+    d.className = 'ask'; d.id = 'askBox';
+    d.innerHTML = `<h3>${esc(title)}</h3><p>${esc(text)}</p><div class="btnrow"><button class="btn" id="askYes">${esc(yes || 'Yes')}</button><button class="btn sec" id="askNo">${esc(no || 'No')}</button></div>`;
+    document.body.appendChild(d);
+    const end = v => { d.close(); d.remove(); done(v); };
+    d.querySelector('#askYes').onclick = () => end(true);
+    d.querySelector('#askNo').onclick = () => end(false);
+    d.addEventListener('cancel', e => { e.preventDefault(); end(false); });
+    d.showModal(); d.querySelector('#askNo').focus();
+  });
 }
 async function bringBack(kind, id) {
   const k = remKey(kind, id);
@@ -1776,11 +1810,12 @@ async function homeSend() {
   if (r.on !== undefined) S.cloud = r; render();
 }
 async function homeOff() { S.cloud = await post('/api/cloud', {action: 'off'}); toast('Turned off. Nothing more is sent.'); render(); }
-function removedCard() {
-  const pre = S.company + '|', list = Object.entries(S.prefs.removed || {}).filter(([k]) => k.startsWith(pre));
-  if (!list.length) return '';
+// What was removed, at the bottom of the page it was removed from (all of them on More), each with "Put back".
+function removedCard(kinds, here, only) {
+  const pre = S.company + '|', list = Object.entries(S.prefs.removed || {}).filter(([k, r]) => k.startsWith(pre) && r && r.kind && (!kinds || kinds.includes(r.kind)) && (!only || only.has(String(r.name).toLowerCase())));
+  if (!list.length || CLOUD) return '';
   const word = {item: 'Stock item', party: 'Customer or supplier', alert: 'Alert'};
-  return `<section><h2>Removed from the lists <span class="small muted">(${list.length})</span></h2><p class="small muted">Taken off the screens for good. Tally's totals still include them.</p><div class="list">${list.sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([k, r]) => `<div><span class="name"><b>${esc(r.name)}</b><span class="small muted">${word[r.kind] || r.kind} · removed ${dmy(r.date)}</span></span><button class="btn sec" onclick='bringBack(${ja(r.kind)}, ${ja(k.slice(pre.length + r.kind.length + 1))})'>Bring back</button></div>`).join('')}</div></section>`;
+  return `<section class="removed" id="removedHere"><h2>${here ? 'Removed from this page' : 'Removed from the lists'} <span class="small muted">(${list.length})</span></h2><p class="small muted">Not shown on the screens. Nothing was changed in Tally, and Tally's totals still include them.</p><div class="list">${list.sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([k, r]) => `<div><span class="name"><b>${esc(r.name)}</b><span class="small muted">${word[r.kind] || r.kind} · removed ${dmy(r.date)}</span></span>${SNAP ? '' : `<button class="btn sec putback" onclick='bringBack(${ja(r.kind)}, ${ja(k.slice(pre.length + r.kind.length + 1))})'>Put back</button>`}</div>`).join('')}</div></section>`;
 }
 async function markChecked(id) {
   if (CLOUD) return toast(HOME_ONLY);
@@ -1843,7 +1878,7 @@ function homeView() {
         ${tile('You owe suppliers', short(h.payable), h.creditor_count + ' suppliers' + (Math.abs((h.payable_net || h.payable) - h.payable) >= 1 ? ' · Tally, after advances: ' + short(h.payable_net) : ''), '', dr('payable'))}
         ${tile('Cash in hand', short(h.cash), 'Bank ' + short(h.bank) + (h.bank_od ? ' · OD ' + short(h.bank_od) : ''), h.cash < 0 ? 't-red' : '', dr('cashbank'))}
         ${tile('Stock value', short(h.stock_value), h.item_count + ' items', '', dr('stock_value'))}
-      </div></section>
+      </div>${CLOUD || SNAP ? '' : `<div class="btnrow noprint" style="margin-top:10px"><a class="btn sec" id="tallyExport" href="/api/export/tally?company=${encodeURIComponent(S.company)}" download>Save these figures in Excel, laid out like Tally</a></div><p class="tiny muted">Customers, suppliers, cash, bank and every stock item, one sheet each, to put beside Tally's Group Summary and Stock Summary.</p>`}</section>
     <section class="card"><div><h2>Sales this month</h2>
       <div style="font-size:1.55rem;font-weight:800">${sumBtn('sales_month', short(h.sales_month))} <span class="small muted" style="font-weight:600">so far, without GST</span></div>
       ${tallyLine(h.sales_month, h.sales_month_tally, 'this month so far')}
@@ -1862,7 +1897,7 @@ function homeView() {
       ${alerts.length > 3 ? `<button class="btn sec" onclick="S.allAlerts=!S.allAlerts;render()">${S.allAlerts ? 'Show only the top 3' : 'See ' + (alerts.length - 3) + ' more'}</button>` : ''}
       ${hiddenN > 0 ? `<p class="small muted">${hiddenN} checked ${hiddenN === 1 ? 'item is' : 'items are'} hidden. <button class="linkbtn" onclick="showHidden()">Show again</button></p>` : ''}
     </section>
-  </div></div></div>`;
+  </div></div>${removedCard(['alert'], true)}</div>`;
 }
 
 const SEGS = [['all', 'All'], ['critical', 'Critical'], ['stopped', 'Stopped buying'], ['slowing', 'Slowing down'], ['new', 'New'], ['big', 'Big buyers'], ['regular', 'Regular'], ['occasional', 'Now and then'], ['none', 'No recent bills']];
@@ -1896,7 +1931,7 @@ function customersView() {
       <div class="chips" role="group" aria-label="Show customers">${SEGS.filter(([k]) => k === 'all' || c.counts[k]).map(([k, l]) => `<button class="chip" aria-pressed="${S.custSeg === k}" onclick="S.custSeg='${k}';S.custShow=30;render()">${esc(l)}${k !== 'all' ? ' ' + c.counts[k] : ''}</button>`).join('')}</div>
       <div id="custList">${custList(rows, total)}</div>
     </section>
-  </div></div></div>`;
+  </div></div>${removedCard(['party'], true, new Set(c.rows.map(r => r.name.toLowerCase())))}</div>`;
 }
 
 function custList(rows, total) {
@@ -2112,7 +2147,7 @@ function stockView() {
   const st0 = S.dash.stock, keep = notRemoved('item');
   const st = Object.assign({}, st0, {negative: st0.negative.filter(keep), low: st0.low.filter(keep), fast: st0.fast.filter(keep), dead: st0.dead.filter(keep)});
   st.dead_value = st.dead.reduce((s, r) => s + r.value, 0);
-  const goneN = st0.dead.length - st.dead.length;
+  const goneN = st0.dead.length - st.dead.length, notStock = r => `<div class="noprint" style="margin-top:6px">${remBtn('item', r.name, 'Remove · not a stock item, or not to watch')}</div>`;
   const [neg, negMore] = firstFew('st-neg', st.negative, 20), [low, lowMore] = firstFew('st-low', st.low, 20), [fast, fastMore] = firstFew('st-fast', st.fast, 20), [dead, deadMore] = firstFew('st-dead', st.dead, 40);
   const row = (r, right, sub) => `<div data-focus="${esc(r.name)}"><span class="name"><b>${itemLink(r.name)}</b><span class="small muted">${sub}</span></span><span class="amt">${right}</span></div>`;
   return header('Stock', st.count + ' items · value ' + short(st.value)) + `<div class="wrap"><section class="noprint"><div class="btnrow"><button class="btn sec" onclick='openV("items", {})'>All stock items, with every movement</button><button class="btn sec" id="openAge" onclick='openV("age", {})'>How old is the stock</button>${on('stock') && (S.dash.stock.godowns || 0) > 1 ? `<button class="btn sec" id="openGodowns" onclick='openV("godowns", {})'>Stock in each godown</button>` : ''}${(S.dash.stock.batches || 0) > 0 ? `<button class="btn sec" id="openBatches" onclick='openV("batches", {})'>Stock by lot or batch</button>` : ''}${S.dash.stock.sales_orders ? `<button class="btn sec" id="openSO" onclick='openV("orders", {side: "sales"})'>Orders still to supply (${S.dash.stock.sales_orders})</button>` : ''}${S.dash.stock.purchase_orders ? `<button class="btn sec" id="openPO" onclick='openV("orders", {side: "purchase"})'>Orders still to receive (${S.dash.stock.purchase_orders})</button>` : ''}</div></section>
@@ -2120,18 +2155,18 @@ function stockView() {
       ${tile('selling fast', `<span style="color:var(--good)">${st.fast.length}</span>`)}${tile('not selling', `<span style="color:var(--orange)">${st.dead.length}</span>`)}${tile('below zero', `<span style="color:var(--red)">${st.negative.length}</span>`)}
     </div></section>
     <div class="cols"><div>
-    ${st.negative.length ? `<section><h2>Below zero in Tally</h2>${neg.map(r => `<article class="card redline" data-focus="${esc(r.name)}"><div style="display:flex;justify-content:space-between;gap:10px"><h3>${itemLink(r.name)}</h3><span class="amt" style="color:var(--red)">${qty(r.closing, r.unit)}</span></div><p class="muted">More was sold than bought. A purchase bill may be missing, or a sale went under the wrong item.</p></article>`).join('')}${negMore}</section>` : ''}
-    ${st.low.length ? `<section><h2>Running low</h2>${low.map(r => `<article class="card" data-focus="${esc(r.name)}"><div style="display:flex;justify-content:space-between;gap:10px"><h3>${itemLink(r.name)}</h3><span class="tag t-orange">Order now</span></div><span>${qty(r.closing, r.unit)} left · sold ${qty(r.sold_30, r.unit)} in 30 days</span><div class="meter warn"><i style="width:${Math.min(100, r.days_left / 30 * 100)}%"></i></div><span class="small" style="color:var(--orange);font-weight:600">Enough for about ${Math.max(0, Math.round(r.days_left))} days</span>${reorderLine(r)}</article>`).join('')}${lowMore}</section>` : ''}
-    <section><h2>Selling fast this week</h2>${st.fast.length ? fast.map(r => `<article class="card" data-focus="${esc(r.name)}"><h3>${itemLink(r.name)}</h3><span>Sold ${qty(r.sold_7, r.unit)} · ${qty(r.closing, r.unit)} left</span><div class="meter"><i style="width:${r.days_left < 0 ? 0 : Math.min(100, r.days_left / 30 * 100)}%"></i></div><span class="small ${r.closing <= 0 ? '' : 'muted'}" style="${r.closing <= 0 ? 'color:var(--red);font-weight:600' : ''}">${r.closing <= 0 ? 'Out of stock in Tally' : r.days_left >= 0 ? 'Enough for about ' + Math.round(r.days_left) + ' days' : ''}</span></article>`).join('') + fastMore : '<p class="muted">No sales in the last 7 days.</p>'}</section>
+    ${st.negative.length ? `<section><h2>Below zero in Tally</h2>${neg.map(r => `<article class="card redline" data-focus="${esc(r.name)}"><div style="display:flex;justify-content:space-between;gap:10px"><h3>${itemLink(r.name)}</h3><span class="amt" style="color:var(--red)">${qty(r.closing, r.unit)}</span></div><p class="muted">More was sold than bought. A purchase bill may be missing, or a sale went under the wrong item.</p>${notStock(r)}</article>`).join('')}${negMore}</section>` : ''}
+    ${st.low.length ? `<section><h2>Running low</h2>${low.map(r => `<article class="card" data-focus="${esc(r.name)}"><div style="display:flex;justify-content:space-between;gap:10px"><h3>${itemLink(r.name)}</h3><span class="tag t-orange">Order now</span></div><span>${qty(r.closing, r.unit)} left · sold ${qty(r.sold_30, r.unit)} in 30 days</span><div class="meter warn"><i style="width:${Math.min(100, r.days_left / 30 * 100)}%"></i></div><span class="small" style="color:var(--orange);font-weight:600">Enough for about ${Math.max(0, Math.round(r.days_left))} days</span>${reorderLine(r)}${notStock(r)}</article>`).join('')}${lowMore}</section>` : ''}
+    <section><h2>Selling fast this week</h2>${st.fast.length ? fast.map(r => `<article class="card" data-focus="${esc(r.name)}"><h3>${itemLink(r.name)}</h3><span>Sold ${qty(r.sold_7, r.unit)} · ${qty(r.closing, r.unit)} left</span><div class="meter"><i style="width:${r.days_left < 0 ? 0 : Math.min(100, r.days_left / 30 * 100)}%"></i></div><span class="small ${r.closing <= 0 ? '' : 'muted'}" style="${r.closing <= 0 ? 'color:var(--red);font-weight:600' : ''}">${r.closing <= 0 ? 'Out of stock in Tally' : r.days_left >= 0 ? 'Enough for about ' + Math.round(r.days_left) + ' days' : ''}</span>${notStock(r)}</article>`).join('') + fastMore : '<p class="muted">No sales in the last 7 days.</p>'}</section>
     </div><div>
     <section><div><h2>Not sold or used for 90 days</h2>${st.dead.length ? `<span class="small" style="color:var(--red);font-weight:600">${short(st.dead_value)} of your money is stuck here</span>` : ''}</div>
-      ${st.dead.length ? `<div class="list">${dead.map(r => row(r, short(r.value), qty(r.closing, r.unit) + ' · ' +(r.last_sale ? (r.last_how && r.last_how !== 'Sales' ? 'last used ' + esc(r.last_sale) + ' (' + esc(r.last_how) + ')' : 'last sold ' + esc(r.last_sale)) : 'not sold or used since ' + esc(S.dash.history_from)) +buyersLine(r)) + `<div style="margin:-6px 0 8px">${remBtn('item', r.name, 'Remove · stock stuck, stop showing')}</div>`).join('')}</div>${deadMore}${goneN ? `<p class="small muted">${goneN} removed ${goneN === 1 ? 'item is' : 'items are'} not shown (More › Removed from the lists).</p>` : ''}` :'<div class="note good">' + svg('ok', 22) + '<p>Every item with stock has been sold or used in the last 90 days.</p></div>'}</section>
+      ${st.dead.length ? `<div class="list">${dead.map(r => row(r, short(r.value), qty(r.closing, r.unit) + ' · ' +(r.last_sale ? (r.last_how && r.last_how !== 'Sales' ? 'last used ' + esc(r.last_sale) + ' (' + esc(r.last_how) + ')' : 'last sold ' + esc(r.last_sale)) : 'not sold or used since ' + esc(S.dash.history_from)) +buyersLine(r)) + `<div style="margin:-6px 0 8px">${remBtn('item', r.name, 'Remove · stock stuck, stop showing')}</div>`).join('')}</div>${deadMore}` :'<div class="note good">' + svg('ok', 22) + '<p>Every item with stock has been sold or used in the last 90 days.</p></div>'}</section>
     ${(S.dash.rates_today || []).length ? `<section><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h2>Rates today</h2><span class="basis">From your Tally bills</span></div><p class="small muted">Selling rate this week against your latest buying rate, without GST. This is the margin on stock you buy again today.</p>
       <div class="tablebox card" style="padding:8px"><table><tr><th>Item</th><th class="num">Sell</th><th class="num">Latest buy</th><th class="num">Margin</th></tr>${S.dash.rates_today.map(r => `<tr><td>${itemLink(r.item)}<div class="tiny muted">bought ${esc(r.buy_date)}</div></td><td class="num">${inr(r.sell)}</td><td class="num">${inr(r.buy_latest)}</td><td class="num" style="font-weight:700;color:${r.margin < 0 ? 'var(--red)' : 'inherit'}">${inr(r.margin)}/${esc(perUnit(r.unit))}</td></tr>`).join('')}</table></div></section>` : ''}
     ${(S.dash.price_check || []).length ? `<section data-focus="ratecheck"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h2>Rate check: below your usual rate</h2><span class="basis est">Estimate</span></div><p class="small muted">Last 30 days. "Usual" is the middle rate across all your customers for that item.</p>
       ${S.dash.price_check.map(p => `<article class="card"><div style="display:flex;justify-content:space-between;gap:10px"><h3>${ledLink(p.customer)}</h3><span class="amt">${short(p.gap)}</span></div><span class="small">${esc(p.item)}: ${inr(p.rate)}/${esc(perUnit(p.unit))} against usual ${inr(p.usual)}/${esc(perUnit(p.unit))} · ${qty(p.qty, p.unit)}</span>${p.big_buyer ? '<span class="tiny muted">Buys much more than most customers, which may explain the rate.</span>' : ''}</article>`).join('')}</section>` : ''}
     ${st.margin.length ? `<section><h2>Profit going down</h2>${st.margin.map(m => `<article class="card" data-focus="${esc(m.name)}"><h3>${itemLink(m.name)}</h3><div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))">${['Buying rate', 'Selling rate'].map((l, i) => `<div class="tile" style="background:var(--bg);border:0"><span class="l">${l}</span><span style="font-size:1.05rem;font-weight:800">${i ? inr(m.sell_old) + ' → ' + inr(m.sell_new) : inr(m.buy_old) + ' → ' + inr(m.buy_new)}</span></div>`).join('')}</div><p class="muted">Profit per ${esc(m.unit.replace(/s$/i, '').toLowerCase())} fell from ${inr(m.margin_old)} to ${inr(m.margin_new)} in the last 30 days. Time to raise the price?</p></article>`).join('')}</section>` : ''}
-    </div></div></div>`;
+    </div></div>${removedCard(['item'], true)}</div>`;
 }
 
 // Ledgers the owner has marked as exempt from the ₹10,000 cash rule (for example,
@@ -2907,12 +2942,78 @@ const seg = (k, label, s) => `<button class="segbtn ${sideKey === k ? 'on' : ''}
     ${overdue.length ? `<section><h2>${recv ? 'Overdue: follow up' : 'Overdue: pay first'} <span class="small muted">(${overdue.length})</span></h2><div class="list">${cap(overdue, 'o').map(p => payRow(p, recv)).join('')}</div>${more(overdue, 'o')}</section>` : (q ? '' : `<section><div class="note good">${svg('ok', 22)}<p>Nothing is overdue.</p></div></section>`)}
     ${payNeedTerms(side, recv)}
     ${payCalendar(Object.assign({}, side, {calendar: side.calendar.map(d => Object.assign({}, d, {bills: d.bills.filter(b => !isRemoved('party', b.party))})).map(d => Object.assign(d, {amount: d.bills.reduce((s, b) => s + b.amount, 0)})).filter(d => d.bills.length)}), recv)}
-    ${gone.length ? `<section><p class="small muted">${gone.length} removed ${gone.length === 1 ? 'party is' : 'parties are'} not shown here (${short(gone.reduce((s, p) => s + p.pending, 0))}). More › Removed from the lists to bring back.</p></section>` : ''}
+    ${gone.length ? `<section><p class="small muted">${gone.length} removed ${gone.length === 1 ? 'party is' : 'parties are'} not shown or counted here (${short(gone.reduce((s, p) => s + p.pending, 0))}). <a href="#removedHere">See them at the bottom of the page</a>.</p></section>` : ''}
     ${rest.length ? `<section><h2>Not due yet <span class="small muted">(${rest.length})</span></h2><div class="list">${cap(rest, 'r').map(p => payRow(p, recv)).join('')}</div>${more(rest, 'r')}</section>` : ''}
     ${adv.length ? `<section><h2>${recv ? 'Paid in advance' : 'Advance paid to them'} <span class="small muted">(${adv.length})</span></h2>${more(adv, 'a')}<div class="list">${cap(adv, 'a').map(p => `<div><span class="name"><b><button class="linkname" onclick='payOpen(${esc(JSON.stringify(p.name))})'>${esc(p.name)}</button></b><span class="small muted">waiting for the next bill</span></span><span class="amt">${inr(p.advance)}</span></div>`).join('')}</div></section>` : ''}
     ${payRules(P)}
+    ${termsCard(side, recv)}
     ${payHelp(P)}
+    ${removedCard(['party'], true, new Set(gone.map(p => p.name.toLowerCase())))}
   </div>`;
+}
+// ---- Credit days and limits: where each bill's due date comes from, how to put it in Tally, and all parties at once in Excel ----
+function termsCard(side, recv) {
+  const n = {}, tot = {c: 0};
+  for (const p of side.parties) for (const b of p.bills || []) if (!b.opening) { n[b.due_from] = (n[b.due_from] || 0) + 1; tot.c++; }
+  const fromTally = (n['tally-bill'] || 0) + (n['tally-party'] || 0), guess = n['default'] || 0;
+  const line = (k, label) => n[k] ? `<div><span class="name">${label}</span><span class="amt">${n[k]}</span></div>` : '';
+  const file = CLOUD || SNAP ? '' : `<h3 style="margin-top:14px">All ${recv ? 'customers' : 'suppliers'} at one go</h3>
+      <p class="small">Save the Excel file, type the credit days${recv ? ' and limits' : ''} in the last columns, then load it here. Only this app's settings change, never Tally.</p>
+      <div class="btnrow"><a class="btn sec" id="partyFileGet" href="/api/parties/file?company=${encodeURIComponent(S.company)}" download>Save the Excel file to fill in</a>
+      <label class="btn sec" style="cursor:pointer">Load the filled-in file<input type="file" id="partyFileIn" accept=".xlsx,.csv" style="display:none" onchange="partyFileLoad(this)"></label></div>
+      ${partyFilePreview()}`;
+  return `<section class="card" id="termsCard"><h2>Credit days and limits</h2>
+    ${tot.c ? `<p class="small">Of the ${tot.c} open bills, ${fromTally} take their due date from Tally${guess ? `, and <b style="color:var(--orange)">${guess} only from your default days</b>` : ''}.</p>
+    <div class="list small">${line('tally-bill', 'Credit days typed on the bill in Tally')}${line('tally-party', "The party's credit period in Tally")}${line('narration', "Words in the bill's narration")}${line('rule', 'Your rule')}${line('app-party', "The party's days set here")}${line('app', 'Set here on the bill')}${line('default', 'Your default days (nothing in Tally)')}</div>` : ''}
+    <details class="why" id="tallyHow"><summary>How to put credit days and credit limits in Tally</summary>${tallyHowTo()}</details>
+    ${file}
+  </section>`;
+}
+function tallyHowTo() {
+  const scr = (title, rows) => `<div class="tallyscr" role="img" aria-label="Drawing of the TallyPrime screen: ${esc(title)}"><div class="tsh">${esc(title)}</div>${rows}</div>`;
+  const kv = (k, v, hi) => `<div class="tkv${hi ? ' hi' : ''}"><span>${esc(k)}</span><span>: ${esc(v)}</span></div>`;
+  return `<p class="small"><b>1. Each bill its own terms</b> (best, when bills of the same customer have different terms like 15, 30 or 60 days). When the accountant makes the sales or purchase entry and the <i>Bill-wise Details</i> box opens, type the days in <b>Due Date, or Credit Days</b>, for example <b>45</b>. The app reads it for that bill.</p>
+    ${scr('Bill-wise Details for: Bose & Sons', `<table><tr><th>Type of Ref</th><th>Name</th><th class="hi">Due Date, or Credit Days</th><th style="text-align:right">Amount</th></tr><tr><td>New Ref</td><td>2481</td><td class="hi">45 Days</td><td style="text-align:right">28,954.00 Dr</td></tr></table>`)}
+    <p class="small"><b>2. A customer's usual terms</b>, used when the bill has none: Gateway of Tally › Alter › Ledger › pick the party. Set <b>Maintain balances bill-by-bill</b> to <b>Yes</b> and type the <b>Default credit period</b>, for example 30 Days. Save with Ctrl + A.</p>
+    ${scr('Ledger Alteration', kv('Name', 'Bose & Sons') + kv('Under', 'Sundry Debtors') + kv('Maintain balances bill-by-bill', 'Yes', 1) + kv('Default credit period', '30 Days', 1) + kv('Check for credit days during voucher entry', 'No'))}
+    <p class="small"><b>3. Credit limit</b>: in the same ledger, type the <b>Credit Limit</b>. If you do not see it, press <b>F12 (Configure)</b> on that screen and turn on the credit limit option. The app shows customers above their limit in the Audit.</p>
+    <p class="tiny muted">These are drawings of the TallyPrime screens; yours may look a little different. Tally.ERP 9 has the same fields. What is in Tally is used first; anything you set in this app is only kept on this computer.</p>`;
+}
+async function partyFileLoad(input) {
+  const f = input.files && input.files[0];
+  input.value = '';
+  if (!f) return;
+  S.partyFile = {name: f.name, busy: true}; render();
+  try {
+    const buf = await f.arrayBuffer();
+    const r = await fetch('/api/parties/file?company=' + encodeURIComponent(S.company), {method: 'POST', body: buf}).then(x => x.json());
+    S.partyFile = Object.assign({name: f.name, buf}, r);
+  } catch (e) { S.partyFile = {name: f.name, ok: false, message: 'The file could not be sent to the app.'}; }
+  render();
+  const el = $('partyPreview'); if (el) el.scrollIntoView({block: 'center'});
+}
+function partyFilePreview() {
+  const F = S.partyFile;
+  if (!F) return '';
+  if (F.busy) return `<p class="small muted" id="partyPreview">Reading ${esc(F.name)}…</p>`;
+  if (!F.ok) return `<div class="note bad" id="partyPreview">${svg('alert', 22)}<p>${esc(F.message || 'The file could not be used.')}</p></div>`;
+  const ch = F.changes || [], what = {days: 'Credit days', limit: 'Credit limit'};
+  const val = (c, v) => v === '' ? (c.what === 'days' ? "Tally's or default" : "Tally's") : (c.what === 'limit' ? (Number(v) === 0 ? 'no limit' : inr(Number(v))) : v + ' days');
+  if (F.applied) return `<div class="note good" id="partyPreview">${svg('ok', 22)}<p>Done: ${ch.length} ${ch.length === 1 ? 'change' : 'changes'} saved from ${esc(F.name)}. Due dates and lists are worked out again.</p></div>`;
+  return `<div class="card" id="partyPreview" style="margin-top:10px"><b>${esc(F.name)}</b>
+    ${(F.problems || []).length ? `<div class="note bad">${svg('alert', 22)}<p>Put these right in the file and load it again. Nothing was changed.<br>${F.problems.slice(0, 20).map(esc).join('<br>')}</p></div>` : ''}
+    ${(F.unknown || []).length ? `<p class="small" style="color:var(--orange)">Not found in Tally, left out: ${F.unknown.slice(0, 15).map(esc).join(', ')}${F.unknown.length > 15 ? '…' : ''}</p>` : ''}
+    ${ch.length ? `<p class="small">${ch.length} ${ch.length === 1 ? 'change' : 'changes'}:</p><div class="list small">${ch.slice(0, 200).map(c => `<div><span class="name"><b>${esc(c.name)}</b><span class="small muted">${what[c.what]}</span></span><span class="amt small">${esc(val(c, c.from))} → <b>${esc(val(c, c.to))}</b></span></div>`).join('')}</div>${ch.length > 200 ? `<p class="small muted">…and ${ch.length - 200} more.</p>` : ''}` : `<p class="small">Nothing to change: the file says the same as the app.</p>`}
+    <div class="btnrow">${ch.length && !(F.problems || []).length ? `<button class="btn" id="partyApply" onclick="partyFileApply()">Save these ${ch.length} ${ch.length === 1 ? 'change' : 'changes'}</button>` : ''}<button class="btn sec" onclick="S.partyFile=null;render()">${ch.length ? 'Cancel' : 'Close'}</button></div></div>`;
+}
+async function partyFileApply() {
+  const F = S.partyFile;
+  if (!F || !F.buf) return;
+  const r = await fetch('/api/parties/file?apply=1&company=' + encodeURIComponent(S.company), {method: 'POST', body: F.buf}).then(x => x.json()).catch(() => ({ok: false, message: 'Could not save'}));
+  if (!r.ok) { toast(r.message || 'Could not save'); return; }
+  if (r.payments) { S.dash.payments = r.payments; S.payNotice = r.notice || ''; }
+  S.partyFile = {name: F.name, ok: true, applied: true, changes: r.changes || []};
+  render();
 }
 function payRateEdit() { S.rateEdit = true; render(); }
 function payNotesCard(p) {
