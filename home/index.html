@@ -143,6 +143,11 @@
   .tallyscr table { width: 100%; border-collapse: collapse; } .tallyscr th, .tallyscr td { padding: 4px 8px; text-align: left; border-bottom: 1px solid #d9cf9e; }
   .sortbar { display: inline-flex; align-items: center; gap: 8px; font-size: .9rem; font-weight: 600; margin: 4px 0 8px; }
   .sortbar select { width: auto; min-height: 44px; border-radius: 10px; padding: 0 10px; font-size: .95rem; }
+  #pickBar { margin: 8px 0; }
+  #pickBar.picking { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; margin: 0; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--card, #fff); border-top: 2px solid var(--ink, #222); box-shadow: 0 -6px 20px rgba(0,0,0,.15); font-size: 1rem; }
+  body:has(#pickBar.picking) #page { padding-bottom: 120px; }
+  .pickbox { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; padding: 6px 0; cursor: pointer; }
+  .pickbox input { width: 26px; height: 26px; }
   dialog.ask { border: 0; border-radius: 16px; padding: 22px; max-width: 460px; width: calc(100% - 32px); background: var(--card, #fff); color: var(--ink); box-shadow: 0 12px 40px rgba(0,0,0,.25); }
   dialog.ask::backdrop { background: rgba(0,0,0,.45); }
   dialog.ask h3 { margin: 0 0 8px; font-size: 1.2rem; }
@@ -264,7 +269,7 @@
   if (!ok) document.write('<div style="font:20px Arial,sans-serif;padding:24px;max-width:640px;margin:auto"><h1 style="font-size:26px">Please open Dheer Works in Google Chrome or Microsoft Edge</h1><p>This browser is too old for the Dheer Works screen. Install Google Chrome (free), then open this same address in it: <b>' + location.href + '</b></p></div>');
 })();
 </script>
-<script>window.DW_CLOUD = {"url": "https://zqfbirlmksbpalkvxqka.supabase.co", "key": "sb_publishable_Zt2pp-RgZf60h0RSe9ZOsA_xAezRkWf", "version": "0.22.1"};</script>
+<script>window.DW_CLOUD = {"url": "https://zqfbirlmksbpalkvxqka.supabase.co", "key": "sb_publishable_Zt2pp-RgZf60h0RSe9ZOsA_xAezRkWf", "version": "0.22.2"};</script>
 <script src="wasm_exec.js"></script>
 <script>
 const ICON = {
@@ -484,6 +489,9 @@ Back up now|अभी बैकअप लें|এখনই ব্যাকআ�
 Backups of the app's data|ऐप के डेटा का बैकअप|অ্যাপের ডেটার ব্যাকআপ
 Keep your Tally data safe|अपना टैली डेटा सुरक्षित रखें|আপনার ট্যালি ডেটা নিরাপদ রাখুন
 Put back|वापस लाएं|ফিরিয়ে আনুন
+Choose several to remove|कई एक साथ हटाने के लिए चुनें|একসাথে কয়েকটা সরাতে বাছুন
+Choose all on this page|इस पेज पर सब चुनें|এই পাতার সব বাছুন
+Choose to remove|हटाने के लिए चुनें|সরাতে বাছুন
 Removed from this page|इस पेज से हटाए गए|এই পাতা থেকে সরানো
 Yes, remove|हां, हटाएं|হ্যাঁ, সরান
 Keep it|रहने दें|থাক
@@ -1682,7 +1690,7 @@ const staff = !!(S.dash && S.dash.staff);  // a staff member on the home view: d
   if (S.status && S.status.ok && S.dash) html += shareBar(html);
   queueMicrotask(() => { translate($('page')); translate($('tabs')); });
   $('page').innerHTML = html + `<footer>Dheer Works · v${esc(S.status && S.status.version)} · reads Tally, never changes your books<br>Works with TallyPrime and Tally.ERP 9.Not affiliated with or endorsed by Tally Solutions Pvt. Ltd.</footer>`;
-  if (S.status && S.status.ok && S.dash) try { addSorts(); } catch (e) { console.error(e); }
+  if (S.status && S.status.ok && S.dash) try { addSorts(); pickBar(); } catch (e) { console.error(e); }
   if (fid && $(fid) && $(fid) !== document.activeElement) { const el = $(fid); el.focus({preventScroll: true}); try { if (caret != null) el.setSelectionRange(caret, caret); } catch (e) {} }
 }
 
@@ -1798,7 +1806,69 @@ const isRemoved = (kind, id) => !!(S.prefs.removed || {})[remKey(kind, id)];
 const notRemoved = kind => r => !isRemoved(kind, r.name);
 function remBtn(kind, id, label, name) {
   if (SNAP || CLOUD) return '';
+  if (S.pick) { // choosing several: a tick box in place of the button
+    const k = remKey(kind, id), on = !!(S.picked || {})[k];
+    return `<label class="pickbox noprint remove" onclick="event.stopPropagation()"><input type="checkbox" ${on ? 'checked' : ''} data-kind="${esc(kind)}" data-id="${esc(id)}" data-name="${esc(name || id)}" onchange="pickOne(this)"> Choose to remove</label>`;
+  }
   return `<button class="linkbtn noprint remove" onclick='event.stopPropagation();removeIt(${ja(kind)}, ${ja(id)}, ${ja(name || id)})'>${esc(label || 'Remove · stop showing')}</button>`;
+}
+// ---- Choosing several to remove (or put back) at once ----
+function pickStart() { S.pick = true; S.picked = {}; render(); }
+function pickEnd() { S.pick = false; S.picked = {}; render(); }
+function pickOne(el) {
+  const kind = el.dataset.kind, id = el.dataset.id, name = el.dataset.name, k = remKey(kind, id);
+  S.picked = Object.assign({}, S.picked || {});
+  if (el.checked) S.picked[k] = {kind, id, name}; else delete S.picked[k];
+  pickBar();
+}
+function pickAll(on) { // every tick box on this page
+  S.picked = Object.assign({}, S.picked || {});
+  document.querySelectorAll('#page .pickbox input').forEach(b => {
+    b.checked = on;
+    const kind = b.dataset.kind, id = b.dataset.id, name = b.dataset.name;
+    if (on) S.picked[remKey(kind, id)] = {kind, id, name}; else delete S.picked[remKey(kind, id)];
+  });
+  pickBar();
+}
+async function removeMany() {
+  const list = Object.values(S.picked || {});
+  if (!list.length) return toast('Tick the ones to remove first');
+  const names = list.slice(0, 8).map(x => x.name).join(', ') + (list.length > 8 ? ` and ${list.length - 8} more` : '');
+  if (!await askYes(`Remove ${list.length} from the lists?`, names + '. Nothing changes in Tally, and Tally\'s totals still include them. You can put them back from the bottom of the page.', `Yes, remove ${list.length}`, 'Keep them')) return;
+  const add = {}, today = S.dash.today_iso;
+  for (const x of list) add[remKey(x.kind, x.id)] = {kind: x.kind, name: x.name, date: today};
+  S.prefs.removed = Object.assign({}, S.prefs.removed || {}, add);
+  S.pick = false; S.picked = {};
+  render();
+  undoToast(`Removed ${list.length}. Put them back from the bottom of the page.`, () => putBackMany(Object.keys(add)));
+  if (!SNAP) S.prefs = await post('/api/prefs', {removed: add});
+  auditReset(); render();
+}
+async function putBackMany(keys) {
+  const gone = {};
+  S.prefs.removed = Object.assign({}, S.prefs.removed || {});
+  for (const k of keys) { delete S.prefs.removed[k]; gone[k] = {kind: '', name: '', date: ''}; }
+  render();
+  if (!SNAP) S.prefs = await post('/api/prefs', {removed: gone});
+  auditReset(); render();
+  toast(`Put back ${keys.length}`);
+}
+// the bar: "Choose several" on any page with Remove buttons; while choosing, what is chosen and the actions
+function pickBar() {
+  const page = $('page');
+  if (!page || SNAP || CLOUD) return;
+  let bar = $('pickBar');
+  const any = page.querySelector('.remove');
+  if (!any && !S.pick) { if (bar) bar.remove(); return; }
+  if (!bar) { bar = document.createElement('div'); bar.id = 'pickBar'; bar.className = 'noprint'; }
+  const n = Object.keys(S.picked || {}).length;
+  bar.className = 'noprint' + (S.pick ? ' picking' : '');
+  bar.innerHTML = S.pick
+    ? `<span><b>${n}</b> chosen</span><button class="linkbtn" onclick="pickAll(true)">Choose all on this page</button>${n ? '<button class="linkbtn" onclick="pickAll(false)">Clear</button>' : ''}<button class="btn" id="pickRemove" ${n ? '' : 'disabled'} onclick="removeMany()">Remove ${n || ''}</button><button class="btn sec" onclick="pickEnd()">Cancel</button>`
+    : `<button class="btn sec" id="pickStart" onclick="pickStart()">Choose several to remove</button>`;
+  const head = page.querySelector('header, .xhead');
+  if (S.pick) document.body.appendChild(bar);
+  else if (bar.parentElement !== page) page.insertBefore(bar, head ? head.nextSibling : page.firstChild);
 }
 async function removeIt(kind, id, name) {
   const what = {item: 'This stock item will not be shown in the stock lists, alerts or audit.', party: 'This customer or supplier will not be shown in the lists, reminders or audit.', alert: 'This alert will not be shown again.'}[kind] || '';
@@ -1927,7 +1997,7 @@ function removedCard(kinds, here, only) {
   const pre = S.company + '|', list = Object.entries(S.prefs.removed || {}).filter(([k, r]) => k.startsWith(pre) && r && r.kind && (!kinds || kinds.includes(r.kind)) && (!only || only.has(String(r.name).toLowerCase())));
   if (!list.length || CLOUD) return '';
   const word = {item: 'Stock item', party: 'Customer or supplier', alert: 'Alert'};
-  return `<section class="removed" id="removedHere"><h2>${here ? 'Removed from this page' : 'Removed from the lists'} <span class="small muted">(${list.length})</span></h2><p class="small muted">Not shown on the screens. Nothing was changed in Tally, and Tally's totals still include them.</p><div class="list">${list.sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([k, r]) => `<div><span class="name"><b>${esc(r.name)}</b><span class="small muted">${word[r.kind] || r.kind} · removed ${dmy(r.date)}</span></span>${SNAP ? '' : `<button class="btn sec putback" onclick='bringBack(${ja(r.kind)}, ${ja(k.slice(pre.length + r.kind.length + 1))})'>Put back</button>`}</div>`).join('')}</div></section>`;
+  return `<section class="removed" id="removedHere"><h2>${here ? 'Removed from this page' : 'Removed from the lists'} <span class="small muted">(${list.length})</span></h2><p class="small muted">Not shown on the screens. Nothing was changed in Tally, and Tally's totals still include them.</p>${list.length > 1 && !SNAP ? `<div class="btnrow"><button class="btn sec" id="putBackAll" onclick='putBackMany(${ja(list.map(([k]) => k))})'>Put all ${list.length} back</button></div>` : ''}<div class="list">${list.sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([k, r]) => `<div><span class="name"><b>${esc(r.name)}</b><span class="small muted">${word[r.kind] || r.kind} · removed ${dmy(r.date)}</span></span>${SNAP ? '' : `<button class="btn sec putback" onclick='bringBack(${ja(r.kind)}, ${ja(k.slice(pre.length + r.kind.length + 1))})'>Put back</button>`}</div>`).join('')}</div></section>`;
 }
 async function markChecked(id) {
   if (CLOUD) return toast(HOME_ONLY);
@@ -2266,7 +2336,8 @@ function stockView() {
   if (!S.dash.stock.count && !S.dash.stock.value) return header('Stock', 'no stock items in Tally') + `<div class="wrap"><section><div class="note">${svg('ok', 22)}<p>This company keeps no stock items in Tally (common for transport, hotels, clinics, schools and other services), so there is nothing to show here.</p></div>
     ${SNAP || CLOUD ? '' : `<div class="btnrow"><button class="btn sec" id="hideStock" onclick="toggleFeature('stock').then(() => go('home'))">Hide the Stock tab</button></div><p class="small muted">You can bring it back from More › Turn features on or off.</p>`}</section></div>`;
   const st0 = S.dash.stock, keep = notRemoved('item');
-  const st = Object.assign({}, st0, {negative: st0.negative.filter(keep), low: st0.low.filter(keep), fast: st0.fast.filter(keep), dead: st0.dead.filter(keep)});
+  const st = Object.assign({}, st0, {negative: st0.negative.filter(keep), low: st0.low.filter(keep), fast: st0.fast.filter(keep), dead: st0.dead.filter(keep), margin: (st0.margin || []).filter(keep)});
+  const rates = (S.dash.rates_today || []).filter(r => !isRemoved('item', r.item)), checks = (S.dash.price_check || []).filter(r => !isRemoved('item', r.item));
   st.dead_value = st.dead.reduce((s, r) => s + r.value, 0);
   const goneN = st0.dead.length - st.dead.length, notStock = r => `<div class="noprint" style="margin-top:6px">${remBtn('item', r.name, 'Remove · not a stock item, or not to watch')}</div>`;
   const [neg, negMore] = firstFew('st-neg', st.negative, 20), [low, lowMore] = firstFew('st-low', st.low, 20), [fast, fastMore] = firstFew('st-fast', st.fast, 20), [dead, deadMore] = firstFew('st-dead', st.dead, 40);
@@ -2283,10 +2354,10 @@ function stockView() {
     </div><div>
     <section><div><h2>Not sold or used for 90 days</h2>${st.dead.length ? `<span class="small" style="color:var(--red);font-weight:600">${short(st.dead_value)} of your money is stuck here</span>` : ''}</div>
       ${st.dead.length ? `<div class="list">${dead.map(r => row(r, short(r.value), qty(r.closing, r.unit) + ' · ' +(r.last_sale ? (r.last_how && r.last_how !== 'Sales' ? 'last used ' + esc(r.last_sale) + ' (' + esc(r.last_how) + ')' : 'last sold ' + esc(r.last_sale)) : 'not sold or used since ' + esc(S.dash.history_from)) +buyersLine(r), remBtn('item', r.name, 'Remove · stock stuck, stop showing'))).join('')}</div>${deadMore}` :'<div class="note good">' + svg('ok', 22) + '<p>Every item with stock has been sold or used in the last 90 days.</p></div>'}</section>
-    ${(S.dash.rates_today || []).length ? `<section><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h2>Rates today</h2><span class="basis">From your Tally bills</span></div><p class="small muted">Selling rate this week against your latest buying rate, without GST. This is the margin on stock you buy again today.</p>
-      <div class="tablebox card" style="padding:8px"><table><tr><th>Item</th><th class="num">Sell</th><th class="num">Latest buy</th><th class="num">Margin</th></tr>${S.dash.rates_today.map(r => `<tr><td>${itemLink(r.item)}<div class="tiny muted">bought ${esc(r.buy_date)}</div></td><td class="num">${inr(r.sell)}</td><td class="num">${inr(r.buy_latest)}</td><td class="num" style="font-weight:700;color:${r.margin < 0 ? 'var(--red)' : 'inherit'}">${inr(r.margin)}/${esc(perUnit(r.unit))}</td></tr>`).join('')}</table></div></section>` : ''}
-    ${(S.dash.price_check || []).length ? `<section data-focus="ratecheck"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h2>Rate check: below your usual rate</h2><span class="basis est">Estimate</span></div><p class="small muted">Last 30 days. "Usual" is the middle rate across all your customers for that item.</p>
-      ${S.dash.price_check.map(p => `<article class="card"><div style="display:flex;justify-content:space-between;gap:10px"><h3>${ledLink(p.customer)}</h3><span class="amt">${short(p.gap)}</span></div><span class="small">${esc(p.item)}: ${inr(p.rate)}/${esc(perUnit(p.unit))} against usual ${inr(p.usual)}/${esc(perUnit(p.unit))} · ${qty(p.qty, p.unit)}</span>${p.big_buyer ? '<span class="tiny muted">Buys much more than most customers, which may explain the rate.</span>' : ''}</article>`).join('')}</section>` : ''}
+    ${(rates || []).length ? `<section><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h2>Rates today</h2><span class="basis">From your Tally bills</span></div><p class="small muted">Selling rate this week against your latest buying rate, without GST. This is the margin on stock you buy again today.</p>
+      <div class="tablebox card" style="padding:8px"><table><tr><th>Item</th><th class="num">Sell</th><th class="num">Latest buy</th><th class="num">Margin</th></tr>${rates.map(r => `<tr><td>${itemLink(r.item)}<div class="tiny muted">bought ${esc(r.buy_date)}</div></td><td class="num">${inr(r.sell)}</td><td class="num">${inr(r.buy_latest)}</td><td class="num" style="font-weight:700;color:${r.margin < 0 ? 'var(--red)' : 'inherit'}">${inr(r.margin)}/${esc(perUnit(r.unit))}</td></tr>`).join('')}</table></div></section>` : ''}
+    ${(checks || []).length ? `<section data-focus="ratecheck"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h2>Rate check: below your usual rate</h2><span class="basis est">Estimate</span></div><p class="small muted">Last 30 days. "Usual" is the middle rate across all your customers for that item.</p>
+      ${checks.map(p => `<article class="card"><div style="display:flex;justify-content:space-between;gap:10px"><h3>${ledLink(p.customer)}</h3><span class="amt">${short(p.gap)}</span></div><span class="small">${esc(p.item)}: ${inr(p.rate)}/${esc(perUnit(p.unit))} against usual ${inr(p.usual)}/${esc(perUnit(p.unit))} · ${qty(p.qty, p.unit)}</span>${p.big_buyer ? '<span class="tiny muted">Buys much more than most customers, which may explain the rate.</span>' : ''}</article>`).join('')}</section>` : ''}
     ${st.margin.length ? `<section><h2>Profit going down</h2>${st.margin.map(m => `<article class="card" data-focus="${esc(m.name)}"><h3>${itemLink(m.name)}</h3><div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))">${['Buying rate', 'Selling rate'].map((l, i) => `<div class="tile" style="background:var(--bg);border:0"><span class="l">${l}</span><span style="font-size:1.05rem;font-weight:800">${i ? inr(m.sell_old) + ' → ' + inr(m.sell_new) : inr(m.buy_old) + ' → ' + inr(m.buy_new)}</span></div>`).join('')}</div><p class="muted">Profit per ${esc(m.unit.replace(/s$/i, '').toLowerCase())} fell from ${inr(m.margin_old)} to ${inr(m.margin_new)} in the last 30 days. Time to raise the price?</p></article>`).join('')}</section>` : ''}
     </div></div>${removedCard(['item'], true)}</div>`;
 }
