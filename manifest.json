@@ -1,10 +1,10 @@
 {
- "version": "0.22.0",
- "released": "2026-12-09",
- "notes": "Ask in plain words understands far more; see the last figures when Tally is closed; batch expiry dates",
+ "version": "0.22.1",
+ "released": "2026-12-11",
+ "notes": "Much lighter on Tally: when nothing changed, opening the app asks Tally 2 questions instead of about 20",
  "windows_amd64": {
-  "url": "https://raw.githubusercontent.com/carjhawar/dheer-works-updates/main/DheerWorks-0.22.0.exe",
-  "sha256": "65f3f97211a8a68c551939605ed6eb937601607528bc1a4674df2311250c0894",
-  "size": 10456576
+  "url": "https://raw.githubusercontent.com/carjhawar/dheer-works-updates/main/DheerWorks-0.22.1.exe",
+  "sha256": "a7ccc556c3ff9e6d828894201e39a5ad876c2dedb76981530112050cbe712ec0",
+  "size": 10464768
  }
 }

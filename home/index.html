@@ -264,7 +264,7 @@
   if (!ok) document.write('<div style="font:20px Arial,sans-serif;padding:24px;max-width:640px;margin:auto"><h1 style="font-size:26px">Please open Dheer Works in Google Chrome or Microsoft Edge</h1><p>This browser is too old for the Dheer Works screen. Install Google Chrome (free), then open this same address in it: <b>' + location.href + '</b></p></div>');
 })();
 </script>
-<script>window.DW_CLOUD = {"url": "https://zqfbirlmksbpalkvxqka.supabase.co", "key": "sb_publishable_Zt2pp-RgZf60h0RSe9ZOsA_xAezRkWf", "version": "0.22.0"};</script>
+<script>window.DW_CLOUD = {"url": "https://zqfbirlmksbpalkvxqka.supabase.co", "key": "sb_publishable_Zt2pp-RgZf60h0RSe9ZOsA_xAezRkWf", "version": "0.22.1"};</script>
 <script src="wasm_exec.js"></script>
 <script>
 const ICON = {
@@ -2784,7 +2784,8 @@ function moreView() {
     ${removedCard()}
     <section><h2>What the app asks Tally</h2><div class="card">
       <p class="small">Every request is an export (a read). Requests that could change your books are stopped inside the app before they are sent, so it cannot write to Tally.</p>
-      ${d.read ? `<p class="small"><b>Last reading:</b> ${d.read.requests} requests; Tally was busy with them for ${(d.read.tally_ms / 1000).toFixed(1)} seconds in all, with rests in between so anyone typing in Tally is not held up. ${d.read.full ? `Every month was read (${esc(d.read.why || 'as asked')}).` : `${d.read.months_read} ${d.read.months_read === 1 ? 'month' : 'months'} read from Tally; ${d.read.months_reused} unchanged ${d.read.months_reused === 1 ? 'month was' : 'months were'}taken from this computer.`}</p>
+      ${d.read && d.read.unchanged ? `<p class="small" id="readUnchanged"><b>Last reading:</b> nothing had changed in Tally${d.read.since ? ' since ' + esc(new Date(d.read.since).toLocaleTimeString('en-IN', {hour: 'numeric', minute: '2-digit'})) : ''}, so Tally was asked only ${d.read.requests} ${d.read.requests === 1 ? 'question' : 'questions'} and the figures from then were used.</p>` : ''}
+      ${d.read && !d.read.unchanged ? `<p class="small"><b>Last reading:</b> ${d.read.reused ? d.read.reused + ' answers that had not changed were taken from the last reading; ' : ''}${d.read.requests} requests; Tally was busy with them for ${(d.read.tally_ms / 1000).toFixed(1)} seconds in all, with rests in between so anyone typing in Tally is not held up. ${d.read.full ? `Every month was read (${esc(d.read.why || 'as asked')}).` : `${d.read.months_read} ${d.read.months_read === 1 ? 'month' : 'months'} read from Tally; ${d.read.months_reused} unchanged ${d.read.months_reused === 1 ? 'month was' : 'months were'}taken from this computer.`}</p>
       ${d.read_check && d.read_check.entries >= 0 ? `<p class="small"><b>Entries:</b> Tally's own list has ${d.read_check.entries.toLocaleString('en-IN')}; its Day Book sent ${d.read_check.day_book.toLocaleString('en-IN')}${d.read_check.day_book > 0 ? ` (asked ${esc(d.read_check.style)})` : ''}.${(d.read_check.tried || []).length ? ` Ways tried: ${d.read_check.tried.map(esc).join('; ')}.` : ''}</p>` : ''}
       <p class="small muted">How it stays light: before reading, the app asks Tally for one short list of entry numbers and edit counters. Only months where something was added, changed or deleted are read again, plus the current month. Last year's and this year's figures are checked against Tally's own ledger balances every time; if anything disagrees, everything is read again. Everything is also read again once a week. The app never reads Tally on its own in the background.</p>` : ''}
       <div class="btnrow"><button class="btn sec" onclick="showLog()">Show the last requests</button><button class="btn sec" onclick="load(true, true)">Read everything again</button></div>
